@@ -1,0 +1,272 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { UPS_MODELS } from '../lib/models-data';
+
+const nasModels = UPS_MODELS.filter((m) =>
+  ['eaton-3s-850', 'cyberpower-cp1000pfclcd', 'ecoflow-river-3-plus', 'eaton-5sc-1500'].includes(m.id)
+);
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'UPSSizer NAS & Home Lab UPS Calculator',
+  description: 'Calculate UPS runtime, HDD spin-up peak load, and automated NUT / Synology graceful shutdown margins for 2–8 bay NAS arrays, Fiber ONTs, and routers.',
+  url: `${SITE.url}/nas-ups-calculator/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'NAS & Home Lab UPS Calculator', item: `${SITE.url}/nas-ups-calculator/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What size UPS do I need for a 4-bay Synology NAS and fiber router?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A 4-bay NAS with spinning 3.5-inch drives draws roughly 50–65W active (plus ~15–25W for a fiber ONT and Wi-Fi router, totaling ~75–90W). A 600–1000VA Pure Sine Wave UPS with USB-HID NUT support (108–286 Wh) gives 35–110 minutes of ride-through and clean RAID unmounting.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'When should NUT or Synology DSM trigger safe mode on battery?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Set automated safe shutdown to trigger after 3–5 minutes on battery (or at 30–40% remaining charge), never at 5% battery. This preserves enough SLA reserve to survive a second power blip while flushing ZFS or Btrfs write caches cleanly.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="NAS UPS Calculator: 2–8 Bay RAID & Router Runtime"
+  description="Size a UPS for your 2–8 bay Synology or TrueNAS server, Fiber ONT, and Wi-Fi router with HDD spin-up surge and automated NUT safe-shutdown runtime."
+  jsonLd={[appLd, breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pt-7 pb-6 space-y-6" data-track-sec="nas-ups-calculator">
+    <header class="space-y-1.5 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color:var(--accent)">Home Lab · Synology / TrueNAS · NUT USB-HID Shutdown</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">NAS, Fiber ONT &amp; Home Lab UPS Calculator</h1>
+      <p class="text-xs sm:text-sm max-w-3xl" style="color:var(--muted)">
+        <strong style="color:var(--ink)">Direct answer:</strong> Budget ~7W active per 3.5&quot; NAS HDD (~15W cold spin-up surge per bay) plus 25–45W NAS chassis idle and 15–30W for your Fiber ONT and router. Prioritize USB-HID support for NUT/DSM graceful shutdown over oversized VA numbers.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 ui-card p-5 space-y-4">
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button type="button" data-nas="2bay" class="rounded-lg border px-2.5 py-1 font-medium cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">2-Bay + Fiber ONT</button>
+          <button type="button" data-nas="4bay" class="rounded-lg border px-2.5 py-1 font-medium cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">4-Bay Synology + Router</button>
+          <button type="button" data-nas="8bay" class="rounded-lg border px-2.5 py-1 font-medium cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">8-Bay TrueNAS + PoE Switch</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">3.5&quot; HDD Drive Bays</span>
+            <input id="nas-bays" type="number" min="1" max="16" step="1" value="4" class="w-full rounded-lg border px-2.5 py-2 font-mono text-sm font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">NAS Chassis Idle (W)</span>
+            <input id="nas-idle" type="number" min="8" max="300" step="2" value="30" class="w-full rounded-lg border px-2.5 py-2 font-mono text-sm font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">Fiber ONT + Router + Switch (W)</span>
+            <input id="nas-net" type="number" min="0" max="200" step="2" value="22" class="w-full rounded-lg border px-2.5 py-2 font-mono text-sm font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">UPS Battery Capacity (Wh)</span>
+            <select id="nas-wh" class="w-full rounded-lg border px-2.5 py-2 font-mono text-sm font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="84">84 Wh (600VA SLA)</option>
+              <option value="108">108 Wh (850VA / CP1000PFC)</option>
+              <option value="144" selected>144 Wh (1000VA SLA)</option>
+              <option value="216">216 Wh (1500VA SLA)</option>
+              <option value="286">286 Wh (EcoFlow / LiFePO4)</option>
+              <option value="432">432 Wh (2200VA Rack)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 ui-card p-5 space-y-4" style="background:var(--surface-alt)">
+        <div class="flex items-center justify-between border-b pb-3" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">NAS Backup Telemetry</span>
+          <span id="nas-safe-badge" class="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold" style="background:var(--status-soft);color:var(--status)">Safe Shutdown OK</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-baseline gap-2">
+            <span id="nas-out-min" class="font-display text-4xl sm:text-5xl font-bold tabular-nums" style="color:var(--ink)">62.1</span>
+            <span class="text-base font-mono font-bold" style="color:var(--accent)">min (SLA)</span>
+          </div>
+          <p id="nas-out-load" class="text-xs font-mono" style="color:var(--body)">80 W active · 112 W HDD spin-up peak</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">LiFePO4 Runtime</div>
+            <div id="nas-out-lfp" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--status)">~80.1 min</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">NUT Trigger Level</div>
+            <div id="nas-out-nut" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">30% battery</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">Min UPS VA Tier</div>
+            <div id="nas-out-va" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">600 VA+</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">5-Min Flush Margin</div>
+            <div id="nas-out-margin" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">57.1 min</div>
+          </div>
+        </div>
+
+        <div id="nas-out-note" class="rounded-lg border p-3 text-xs leading-relaxed" style="background:var(--surface);border-color:var(--border);color:var(--muted)">
+          Strong ride-through margin: keeps fiber internet + Wi-Fi online through brief grid flickers and triggers clean NAS shutdown at 30% charge.
+        </div>
+
+        <button type="button" id="nas-copy" class="ui-btn-primary w-full px-3 py-2 text-xs font-bold cursor-pointer">Copy NAS UPS Spec</button>
+      </div>
+    </div>
+
+    <!-- Curated NAS & Home Lab Hardware Picks -->
+    <div class="ui-card p-5 space-y-3">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b pb-3" style="border-color:var(--border)">
+        <div>
+          <p class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--accent)">Verified NAS &amp; Home Lab Picks</p>
+          <h2 class="font-display text-base sm:text-lg font-bold" style="color:var(--ink)">Popular USB-HID / NUT &amp; LiFePO4 Backups for NAS Arrays</h2>
+        </div>
+        <a href="/chart/#models" class="text-xs font-semibold underline" style="color:var(--accent)">Full 18-Model Table →</a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        {nasModels.map((m) => (
+          <div class="rounded-xl border p-3.5 flex flex-col justify-between gap-2" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-bold text-sm" style="color:var(--ink)">{m.brand} {m.model}</span>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded-full" style="background:var(--accent-soft);color:var(--accent)">{m.batteryWh} Wh · {m.chemistry}</span>
+              </div>
+              <div class="font-mono text-[10px]" style="color:var(--muted)">{m.va} VA / {m.watts} W · {m.waveform} · {m.transferMs}</div>
+              <p style="color:var(--body)">{m.bestFor}.</p>
+              <p class="text-[11px]" style="color:var(--muted)"><strong style="color:var(--ink)">Trade-off:</strong> {m.honestTradeoff}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t text-[11px]" style="border-color:var(--border)">
+              <span class="font-mono font-semibold" style="color:var(--ink)">{m.typicalPriceUsd}</span>
+              <a href={`/api/go?p=${m.id}`} target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Check Price →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="space-y-2.5" id="faq">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">NAS UPS FAQs</h2>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">What size UPS do I need for a 4-bay Synology NAS and fiber router?</summary>
+        <p class="mt-2" style="color:var(--body)">A 4-bay NAS with spinning 3.5-inch drives draws roughly 50–65W active (plus ~15–25W for a fiber ONT and Wi-Fi router, totaling ~75–90W). A 600–1000VA Pure Sine Wave UPS with USB-HID NUT support (108–286 Wh) gives 35–110 minutes of ride-through and clean RAID unmounting.</p>
+      </details>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">When should NUT or Synology DSM trigger safe mode on battery?</summary>
+        <p class="mt-2" style="color:var(--body)">Set automated safe shutdown to trigger after 3–5 minutes on battery (or at 30–40% remaining charge), never at 5% battery. This preserves enough SLA reserve to survive a second power blip while flushing ZFS or Btrfs write caches cleanly.</p>
+      </details>
+    </div>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <TopicClusterLinks
+    heading="Related UPS calculators & guides"
+    pillar={{ title: 'UPS VA, Watts & Runtime Calculator', href: '/' }}
+    relatedTools={[
+      { title: 'Main UPS Size Calculator', href: '/', desc: 'Size desktop rigs, workstations, and 20A server racks with 25% headroom.' },
+      { title: 'UPS Battery Runtime Calculator', href: '/ups-runtime-calculator/', desc: 'Test custom 12V/24V/48V battery strings with Peukert k=1.15 physics.' },
+      { title: 'UPS Chart & 18-Model Spec Table', href: '/chart/#models', desc: 'Download full 18-model specs as CSV or JSON.' },
+    ]}
+    relatedGuides={[
+      { title: 'UPS Battery Lifespan: SLA vs. LiFePO4 TCO', href: '/guides/ups-battery-replacement-lifespan/', desc: 'Compare 3-year SLA replacements against 10-year LiFePO4 NAS backups.' },
+      { title: 'Pure Sine Wave vs. Simulated Sine Wave UPS', href: '/guides/pure-sine-wave-vs-simulated-sine-ups/', desc: 'Why NAS power bricks and server PSUs prefer Pure Sine output.' },
+    ]}
+  />
+
+  <script>
+    import { calculateNasUpsRuntime } from '../lib/sizing-engine';
+    import { safeCopyText } from '../lib/tool-ux';
+
+    const baysEl = document.getElementById('nas-bays') as HTMLInputElement | null;
+    const idleEl = document.getElementById('nas-idle') as HTMLInputElement | null;
+    const netEl = document.getElementById('nas-net') as HTMLInputElement | null;
+    const whEl = document.getElementById('nas-wh') as HTMLSelectElement | null;
+    const copyBtn = document.getElementById('nas-copy');
+
+    let summary = '';
+
+    function recompute() {
+      const bays = Number(baysEl?.value) || 4;
+      const idle = Number(idleEl?.value) || 30;
+      const net = Number(netEl?.value) || 22;
+      const wh = Number(whEl?.value) || 144;
+      const r = calculateNasUpsRuntime(bays, idle, net, wh);
+
+      const set = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('nas-out-min', String(r.estimatedRuntimeMin));
+      set('nas-out-load', `${r.totalLoadWatts} W active (${r.nasIdleW}W NAS + ${r.hddActiveW}W HDD + ${r.routerOntW}W Net) · ${r.peakSpinupWatts} W spin-up`);
+      set('nas-out-lfp', `~${r.lifepo4RuntimeMin} min`);
+      set('nas-out-nut', `${r.nutShutdownTriggerPct}% battery`);
+      set('nas-out-va', `${r.recommendedVaTier} VA+`);
+      set('nas-out-margin', `${r.safeShutdownMarginMin} min`);
+      set('nas-out-note', r.statusNote);
+
+      const badge = document.getElementById('nas-safe-badge');
+      if (badge) {
+        badge.textContent = r.canGracefulShutdown ? 'Safe Shutdown OK' : 'Insufficient Margin';
+        badge.style.background = r.canGracefulShutdown ? 'var(--status-soft)' : 'var(--danger-bg)';
+        badge.style.color = r.canGracefulShutdown ? 'var(--status)' : 'var(--danger-ink)';
+      }
+
+      summary = `NAS UPS Spec — ${r.bays}-bay NAS + Network (${r.totalLoadWatts}W active, ${r.peakSpinupWatts}W spin-up) on ${r.batteryWh} Wh => ${r.estimatedRuntimeMin} min SLA / ${r.lifepo4RuntimeMin} min LiFePO4 (trigger NUT at ${r.nutShutdownTriggerPct}%, min ${r.recommendedVaTier} VA).`;
+    }
+
+    const PRESETS: Record<string, { bays: number; idle: number; net: number; wh: string }> = {
+      '2bay': { bays: 2, idle: 18, net: 18, wh: '108' },
+      '4bay': { bays: 4, idle: 30, net: 22, wh: '144' },
+      '8bay': { bays: 8, idle: 65, net: 45, wh: '216' },
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('[data-nas]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const p = PRESETS[b.dataset.nas || ''];
+        if (!p) return;
+        if (baysEl) baysEl.value = String(p.bays);
+        if (idleEl) idleEl.value = String(p.idle);
+        if (netEl) netEl.value = String(p.net);
+        if (whEl) whEl.value = p.wh;
+        recompute();
+      });
+    });
+
+    [baysEl, idleEl, netEl, whEl].forEach((el) => el?.addEventListener('input', recompute));
+    copyBtn?.addEventListener('click', async () => {
+      const ok = await safeCopyText(summary);
+      if (copyBtn) {
+        copyBtn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+        setTimeout(() => (copyBtn.textContent = 'Copy NAS UPS Spec'), 1800);
+      }
+    });
+
+    recompute();
+  </script>
+</BaseLayout>

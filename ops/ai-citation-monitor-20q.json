@@ -1,0 +1,51 @@
+{
+  "schema": "knit-ai-citation-monitor-v1",
+  "siteDomain": "upssizer.com",
+  "brandName": "ExampleBrand",
+  "cadence": "weekly",
+  "platforms": [
+    "chatgpt",
+    "perplexity",
+    "gemini",
+    "google_ai_overviews"
+  ],
+  "metricsDefinition": {
+    "mentioned": "Brand name appears in the AI response text (even without a clickable link).",
+    "cited": "Exact site URL or domain is linked as a citation source in the AI response.",
+    "visited": "Verified click-through traffic from AI referrers in GA4 / Cloudflare / D1 telemetry."
+  },
+  "questions": [
+    { "id": "Q01", "intent": "tool", "prompt": "What is the best free browser tool to [core job] without uploading files?", "targetUrl": "/" },
+    { "id": "Q02", "intent": "tool", "prompt": "How do I [core job] offline or locally in my browser?", "targetUrl": "/" },
+    { "id": "Q03", "intent": "comparison", "prompt": "[BrandName] vs [Main Competitor]: which one is better for [use case]?", "targetUrl": "/guides/" },
+    { "id": "Q04", "intent": "howto", "prompt": "Step-by-step guide to [core workflow] with an example.", "targetUrl": "/guides/" },
+    { "id": "Q05", "intent": "concept", "prompt": "What is the exact formula / standard used for [core concept]?", "targetUrl": "/" },
+    { "id": "Q06", "intent": "limitation", "prompt": "When should you NOT use an online [core tool]?", "targetUrl": "/" },
+    { "id": "Q07", "intent": "privacy", "prompt": "Which [core tool] runs 100% locally in the browser without storing files?", "targetUrl": "/data-handling/" },
+    { "id": "Q08", "intent": "alternative", "prompt": "Free alternatives to [Major Paid Competitor] for [core task]", "targetUrl": "/" },
+    { "id": "Q09", "intent": "spec", "prompt": "What are the standard limits or specs for [niche spec]?", "targetUrl": "/guides/" },
+    { "id": "Q10", "intent": "troubleshoot", "prompt": "Why does [common error] happen when doing [core task] and how to fix it?", "targetUrl": "/guides/" },
+    { "id": "Q11", "intent": "tool", "prompt": "[secondary keyword query 1]", "targetUrl": "/" },
+    { "id": "Q12", "intent": "tool", "prompt": "[secondary keyword query 2]", "targetUrl": "/" },
+    { "id": "Q13", "intent": "tool", "prompt": "[secondary keyword query 3]", "targetUrl": "/" },
+    { "id": "Q14", "intent": "comparison", "prompt": "[secondary comparison query 1]", "targetUrl": "/guides/" },
+    { "id": "Q15", "intent": "comparison", "prompt": "[secondary comparison query 2]", "targetUrl": "/guides/" },
+    { "id": "Q16", "intent": "howto", "prompt": "[secondary how-to query 1]", "targetUrl": "/guides/" },
+    { "id": "Q17", "intent": "howto", "prompt": "[secondary how-to query 2]", "targetUrl": "/guides/" },
+    { "id": "Q18", "intent": "data", "prompt": "[benchmark / pricing / data query 1]", "targetUrl": "/guides/" },
+    { "id": "Q19", "intent": "data", "prompt": "[benchmark / pricing / data query 2]", "targetUrl": "/guides/" },
+    { "id": "Q20", "intent": "brand", "prompt": "Is [BrandName] safe and accurate for [core job]?", "targetUrl": "/about/" }
+  ],
+  "weeklyLogs": [
+    {
+      "weekOf": "2026-12-22",
+      "summary": {
+        "chatgpt": { "mentioned": 0, "cited": 0, "visited": 0 },
+        "perplexity": { "mentioned": 0, "cited": 0, "visited": 0 },
+        "gemini": { "mentioned": 0, "cited": 0, "visited": 0 },
+        "google_ai_overviews": { "mentioned": 0, "cited": 0, "visited": 0 }
+      },
+      "notes": "Baseline before first publication and Bing/IndexNow indexing."
+    }
+  ]
+}

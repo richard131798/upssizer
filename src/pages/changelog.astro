@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, type ChangelogEntry } from '../config/site';
+
+const entries: ChangelogEntry[] = Array.isArray((SITE as any).changelog) ? (SITE as any).changelog : [];
+const latestDate = entries[0]?.date || String((SITE as any).lastUpdated || `${SITE.year}-01-01`);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Changelog', item: `${SITE.url}/changelog/` },
+  ],
+};
+---
+<BaseLayout
+  title={`Changelog | ${SITE.name}`}
+  description={`Dated product releases, formula updates, and reader-reported corrections for ${SITE.name}.`}
+  dateModified={latestDate}
+  lastReviewed={latestDate}
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <p class="text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">Release Log</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">{SITE.name} Changelog</h1>
+      <p>
+        We log functional updates, formula adjustments, and factual corrections chronologically so users can verify when a tool was last tested.
+      </p>
+    </header>
+
+    <div class="space-y-6">
+      {entries.map((entry) => (
+        <section class="rounded-xl border p-5 space-y-3" style="background:var(--surface);border-color:var(--border)">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold" style="color:var(--ink)">
+              <span class="font-mono text-xs px-2 py-0.5 rounded mr-2" style="background:var(--surface-alt);color:var(--accent)">v{entry.version}</span>
+              {entry.summary}
+            </h2>
+            <time datetime={entry.date} class="font-mono text-xs opacity-80">{entry.date}</time>
+          </div>
+          <ul class="list-disc pl-5 space-y-1.5">
+            {entry.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <section class="text-xs border-t pt-6" style="border-color:var(--border)">
+      Found an issue that should be fixed in the next release? Report it via our{' '}
+      <a href="/contact/" class="font-semibold underline" style="color:var(--accent)">Contact page</a> or review our{' '}
+      <a href="/editorial-policy/" class="font-semibold underline" style="color:var(--accent)">Editorial Policy</a>.
+    </section>
+  </article>
+</BaseLayout>

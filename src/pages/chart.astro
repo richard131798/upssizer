@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import XinyuanDatasetBlock from '../components/XinyuanDatasetBlock.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import PeukertRuntimeDiagram from '../components/PeukertRuntimeDiagram.astro';
+import { SITE } from '../config/site';
+import { UPS_SIZING_MATRIX_ROWS, VA_PF_REFERENCE_ROWS } from '../lib/sizing-engine';
+import { UPS_MODELS } from '../lib/models-data';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'UPS VA/Watts Chart & 18-Model Dataset', item: `${SITE.url}/chart/` },
+  ],
+};
+
+const sizingRows = UPS_SIZING_MATRIX_ROWS.map((r) => ({
+  load: r.loadLabel,
+  setup: r.typicalSetup,
+  minVa: r.minVa,
+  tier: r.recommendedTier,
+  rtStd: r.runtime100,
+  rt1500: r.runtime1500,
+  waveform: r.waveform,
+}));
+
+const pfRows = VA_PF_REFERENCE_ROWS.map((r) => ({
+  va: r.vaTier,
+  pf06: r.pf06,
+  pf07: r.pf07,
+  pf08: r.pf08,
+  pf09: r.pf09,
+  amps120: r.amps120,
+  amps230: r.amps230,
+}));
+
+const modelSpecRows = UPS_MODELS.map((m) => ({
+  model: `${m.brand} ${m.model}`,
+  rating: `${m.va} VA / ${m.watts} W`,
+  battery: `${m.batteryWh} Wh (${m.chemistry})`,
+  waveform: m.waveform,
+  transfer: m.transferMs,
+  price: m.typicalPriceUsd,
+  bestFor: m.bestFor,
+  tradeoff: m.honestTradeoff,
+}));
+---
+
+<BaseLayout
+  title="UPS Size Chart: VA to Watts & 18-Model Specs"
+  description="Complete UPS VA-to-Watts sizing matrix, Power Factor current lookup table, and 18 verified SLA & LiFePO4 UPS specifications with browser-local CSV and JSON export."
+  jsonLd={[breadcrumbLd]}
+>
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-2 space-y-4">
+    <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">Structured Reference Dataset · December 2026 Verified</p>
+    <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">UPS VA-to-Watts Sizing Chart &amp; 18-Model Spec Dataset</h1>
+    <p class="max-w-3xl text-sm leading-relaxed" style="color:var(--muted)">
+      Compare real load-to-VA tiers from 100W router stacks up to 1,400W server racks, inspect apparent vs. real Watt limits across 0.60–0.90 Power Factors, or download our 18-model SLA and LiFePO4 UPS specification dataset as CSV or JSON. Need exact runtime for your wattage? Run the{' '}
+      <a href="/" class="font-semibold underline" style="color:var(--accent)">interactive UPS Size &amp; Runtime Calculator</a>.
+    </p>
+    <PeukertRuntimeDiagram />
+  </section>
+
+  <XinyuanDatasetBlock
+    datasetId="ups-load-to-va-sizing-matrix"
+    title="Continuous Load (Watts) to Recommended UPS VA Tier Matrix"
+    asOfDate="2026-12-23"
+    proseSummary="Applying a 25% headroom buffer at 0.70 power factor and Peukert k=1.15 battery discharge physics: 100W networking stacks fit a 600VA (84 Wh) unit (~34 min), 200W workstations fit an 850VA–1000VA unit, 300–650W Active-PFC PCs and NAS stacks fit a 1500VA Pure Sine Wave unit (216 Wh, 9–22 min), and 900–1,400W home lab racks require 2200–3000VA units."
+    methodology="Calculated with Min_VA = ceil((Load_W / 0.70) × 1.25), 0.85 DC-to-AC inverter efficiency, and Peukert exponent k = 1.15 (referenced to 20h C20 capacity) on standard factory SLA battery packs."
+    columns={[
+      { key: 'load', label: 'Continuous Load' },
+      { key: 'setup', label: 'Typical Equipment' },
+      { key: 'minVa', label: 'Min VA (+25%)' },
+      { key: 'tier', label: 'Recommended Tier' },
+      { key: 'rtStd', label: 'Tier Runtime (SLA)' },
+      { key: 'rt1500', label: 'On 1500VA (216 Wh)' },
+      { key: 'waveform', label: 'Waveform Advice' },
+    ]}
+    rows={sizingRows}
+    sources={[
+      { label: 'APC by Schneider Electric — VA vs. Watts Apparent Power Reference', url: 'https://www.apc.com/us/en/faqs/FA157448/' },
+    ]}
+  />
+
+  <XinyuanDatasetBlock
+    datasetId="ups-va-power-factor-current-table"
+    title="UPS VA to Real Watts & Circuit Amps by Power Factor"
+    asOfDate="2026-12-23"
+    proseSummary="A 1500VA UPS delivers 900W at 0.60 PF (entry consumer towers), 1,050W at 0.70 PF, and 1,350W at 0.90 PF (commercial 9PX/PSI5 class), drawing up to 12.5A on a 120V circuit or 6.5A on a 230V circuit. At 2200VA and 3000VA, North American 120V installations require 20A (NEMA 5-20P) or 30A (L5-30P) branch circuits."
+    methodology="Real Watts = VA × Power Factor; Line Amps = VA / Mains Voltage (120V US / 230V EU-UK). North American continuous branch-circuit sizing follows NEC 80% rule (12A continuous on 15A breaker)."
+    columns={[
+      { key: 'va', label: 'UPS VA Tier' },
+      { key: 'pf06', label: 'PF 0.60 (Consumer)' },
+      { key: 'pf07', label: 'PF 0.70 (Mixed)' },
+      { key: 'pf08', label: 'PF 0.80 (PFC PC)' },
+      { key: 'pf09', label: 'PF 0.90 (Server)' },
+      { key: 'amps120', label: 'Max Amps (120V)' },
+      { key: 'amps230', label: 'Max Amps (230V)' },
+    ]}
+    rows={pfRows}
+    sources={[
+      { label: 'Eaton — Understanding UPS Power Factor & NEMA Receptacles', url: 'https://www.eaton.com/us/en-us/products/backup-power-ups-surge-it-power-distribution/backup-power-ups.html' },
+    ]}
+  />
+
+  <div id="models" class="scroll-mt-20">
+    <XinyuanDatasetBlock
+      datasetId="upssizer-18-model-specs-2026"
+      title="18-Model Verified SLA & LiFePO4 UPS Specification Dataset"
+      asOfDate="2026-12-23"
+      proseSummary="Across 18 widely available UPS units compiled as of December 2026 (APC, CyberPower, Eaton, Tripp Lite, EcoFlow, GoldenMate, and Vertiv), entry 600–850VA standby units cost $70–$130 (84–108 Wh SLA), 1500VA Pure Sine Wave desktop towers cost $210–$290 (900–1000W, 216 Wh SLA), LiFePO4 1000–1500VA models deliver 230–294 Wh for $180–$320 with 8–10 year lifespan, and commercial 1500–2200VA rack/online units run $480–$1,350."
+      methodology="Compiled directly from published manufacturer datasheets as of December 2026. Nominal battery Wh equals battery voltage × Ah capacity (e.g., 2× 12V 9Ah = 216 Wh). Every row documents a candid hardware trade-off."
+      columns={[
+        { key: 'model', label: 'Brand & Model' },
+        { key: 'rating', label: 'VA / Watts' },
+        { key: 'battery', label: 'Battery & Chemistry' },
+        { key: 'waveform', label: 'Waveform' },
+        { key: 'transfer', label: 'Transfer' },
+        { key: 'price', label: 'Typical Price' },
+        { key: 'bestFor', label: 'Best For' },
+        { key: 'tradeoff', label: 'Honest Trade-off' },
+      ]}
+      rows={modelSpecRows}
+      sources={[
+        { label: 'APC / CyberPower / Eaton / Vertiv Official Product Datasheets (2026)', url: 'https://upssizer.com/editorial-policy/' },
+      ]}
+    />
+  </div>
+
+  <TopicClusterLinks
+    heading="Run live calculations with these UPS specs"
+    pillar={{ title: 'UPS VA, Watts & Runtime Calculator', href: '/' }}
+    relatedTools={[
+      { title: 'UPS Size Calculator (with Check Existing UPS)', href: '/', desc: 'Compute 25% headroom, Peukert runtime, and Pure Sine hardware matches.' },
+      { title: 'UPS Battery Runtime Calculator', href: '/ups-runtime-calculator/', desc: 'Compare SLA (k=1.15) vs. LiFePO4 (k=1.05) runtime from exact battery Wh or Ah.' },
+      { title: 'VA to Watts & Amps Converter', href: '/va-to-watts-converter/', desc: 'Convert VA, Watts, and 100V/120V/230V Amps across PF 0.60–0.95.' },
+      { title: 'NAS & Home Lab UPS Calculator', href: '/nas-ups-calculator/', desc: 'Calculate 2–8 bay NAS spin-up surge and automated NUT shutdown runtime.' },
+    ]}
+    relatedGuides={[
+      { title: 'Pure Sine Wave vs. Simulated Sine Wave UPS', href: '/guides/pure-sine-wave-vs-simulated-sine-ups/', desc: 'Why Active-PFC power supplies fail on stepped-sine battery transfer.' },
+      { title: 'UPS Battery Lifespan: SLA vs. LiFePO4 TCO', href: '/guides/ups-battery-replacement-lifespan/', desc: '10-year replacement math for 1500VA SLA cartridges vs. LiFePO4 cells.' },
+    ]}
+  />
+</BaseLayout>

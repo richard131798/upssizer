@@ -1,0 +1,81 @@
+---
+/**
+ * Original Inline SVG Engineering Diagram #2:
+ * Pure Sine Wave vs. Simulated (Stepped/PWM) Sine Wave Output
+ * Explains why Active-PFC computer PSUs drop out during dead-time steps.
+ */
+---
+
+<figure class="rounded-xl border p-4 sm:p-5 space-y-3" style="background:var(--surface);border-color:var(--border)">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <p class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--accent)">Engineering Diagram · Active-PFC Compatibility</p>
+      <h3 class="font-display text-sm sm:text-base font-bold" style="color:var(--ink)">Pure Sine Wave vs. Simulated (Stepped) Sine Wave on Battery</h3>
+    </div>
+    <div class="flex items-center gap-3 text-[11px] font-mono" style="color:var(--muted)">
+      <span class="inline-flex items-center gap-1.5">
+        <span class="inline-block h-2.5 w-2.5 rounded-sm" style="background:var(--status)"></span>
+        Pure Sine (Active-PFC Safe)
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="inline-block h-2.5 w-2.5 rounded-sm" style="background:var(--warn-border)"></span>
+        Stepped Sine (Dead-Time Gap)
+      </span>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <svg
+      viewBox="0 0 640 205"
+      role="img"
+      aria-label="Waveform comparison between smooth Pure Sine Wave AC output and stepped Simulated Sine Wave AC output highlighting zero-volt dead-time intervals that trip Active-PFC power supplies"
+      class="w-full h-auto min-w-[460px]"
+    >
+      {/* Left panel: Pure Sine Wave */}
+      <rect x="12" y="14" width="298" height="176" rx="10" fill="var(--surface-alt)" stroke="var(--border)" />
+      <text x="26" y="36" font-size="11.5" font-weight="700" font-family="Space Grotesk, sans-serif" fill="var(--status)">
+        PURE SINE WAVE (Grid-Grade AC)
+      </text>
+      <line x1="28" y1="108" x2="294" y2="108" stroke="currentColor" stroke-opacity="0.2" stroke-dasharray="3 3" />
+      <path
+        d="M 28 108 C 50 42, 78 42, 100 108 C 122 174, 150 174, 172 108 C 194 42, 222 42, 244 108 C 260 156, 278 164, 294 128"
+        fill="none"
+        stroke="var(--status)"
+        stroke-width="3"
+        stroke-linecap="round"
+      />
+      <text x="26" y="176" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--muted)">
+        Smooth 60Hz/50Hz · Safe for 80+ Gold/Plat PSUs
+      </text>
+
+      {/* Right panel: Simulated / Stepped Sine Wave */}
+      <rect x="330" y="14" width="298" height="176" rx="10" fill="var(--surface-alt)" stroke="var(--border)" />
+      <text x="344" y="36" font-size="11.5" font-weight="700" font-family="Space Grotesk, sans-serif" fill="var(--warn-ink)">
+        SIMULATED / STEPPED SINE (PWM)
+      </text>
+      <line x1="346" y1="108" x2="612" y2="108" stroke="currentColor" stroke-opacity="0.2" stroke-dasharray="3 3" />
+
+      {/* Highlight dead-time zero-volt gap */}
+      <rect x="412" y="96" width="24" height="24" rx="3" fill="var(--danger-border)" opacity="0.28" />
+      <rect x="540" y="96" width="24" height="24" rx="3" fill="var(--danger-border)" opacity="0.28" />
+
+      <path
+        d="M 346 108 L 360 108 L 360 56 L 412 56 L 412 108 L 436 108 L 436 160 L 488 160 L 488 108 L 512 108 L 512 56 L 540 56 L 540 108 L 564 108 L 564 160 L 612 160"
+        fill="none"
+        stroke="var(--warn-border)"
+        stroke-width="2.8"
+        stroke-linejoin="miter"
+      />
+      <text x="424" y="88" text-anchor="middle" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace" fill="var(--danger-ink)">
+        0V gap
+      </text>
+      <text x="344" y="176" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--muted)">
+        0V dead-time + transfer can trip Active-PFC
+      </text>
+    </svg>
+  </div>
+
+  <figcaption class="text-xs leading-relaxed" style="color:var(--muted)">
+    Active Power Factor Correction (Active-PFC) power supplies monitor incoming AC continuously. When a stepped-sine UPS switches to battery (4–10 ms transfer) and holds a zero-volt dead-time plateau, the PSU&apos;s hold-up capacitors can collapse and trigger an instant shutdown — even when the UPS is well below its Watt rating.
+  </figcaption>
+</figure>

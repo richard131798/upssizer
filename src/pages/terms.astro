@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+const isPaidSite = SITE.monetization === 'paid' || SITE.monetization === 'hybrid';
+---
+<BaseLayout
+  title={`Terms of Service | ${SITE.name}`}
+  description={
+    isPaidSite
+      ? `Terms of Service for ${SITE.name}, covering license scope, refunds and cancellations, user conduct, warranties, and limitation of liability.`
+      : `Terms of Service for ${SITE.name}, covering free browser usage, editorial & affiliate disclosure, user conduct, warranties, and limitation of liability.`
+  }
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed text-stone-700">
+    <header class="border-b border-stone-200 pb-6 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-teal-700">Legal Agreement</p>
+      <h1 class="text-3xl font-bold text-stone-950">Terms of Service</h1>
+      <p class="text-xs text-stone-500">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">1. Acceptance of Terms</h2>
+      <p>
+        By accessing or using {SITE.name} (<strong>{SITE.domain}</strong>){isPaidSite ? ' or purchasing a digital export pass' : ''}, you agree to be bound by these Terms of Service together with our{' '}
+        <a href="/privacy/" class="font-semibold text-teal-700 underline">Privacy Policy</a> and{' '}
+        {isPaidSite ? (
+          <a href="/refund/" class="font-semibold text-teal-700 underline">Refund Policy</a>
+        ) : (
+          <a href="/data-handling/" class="font-semibold text-teal-700 underline">Data Handling Policy</a>
+        )}. If you do not agree to these terms, you must discontinue use of the site immediately.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">2. Service Description &amp; License Grant</h2>
+      {isPaidSite ? (
+        <>
+          <p>
+            {SITE.name} provides browser-based templates, interactive tools, and printable/digital export utilities. Free watermarked previews or sample outputs are provided prior to purchase so you can evaluate fit before buying.
+          </p>
+          <p>
+            A one-time {SITE.priceDisplay} purchase grants you a personal or single-business, non-exclusive, non-transferable license to generate, edit, and export outputs for your own use. You may not resell, sublicense, redistribute, or repackage {SITE.name} templates, layouts, or source code as standalone digital products or competing services.
+          </p>
+        </>
+      ) : (
+        <>
+          <p>
+            {SITE.name} provides free browser-based calculators, reference lookups, interactive comparisons, and editorial guides with zero account registration required.
+          </p>
+          <p>
+            You are granted a free, non-exclusive license to use the site and export personal or internal-business summaries. You may not scrape, clone, or republish {SITE.name} datasets, comparison tables, or source code as a competing product.
+          </p>
+        </>
+      )}
+    </section>
+
+    {isPaidSite ? (
+      <>
+        <section class="space-y-3">
+          <h2 class="text-lg font-bold text-stone-950">3. Pricing, Payment &amp; Digital Delivery</h2>
+          <p>
+            Paid passes on {SITE.name} are billed as a single one-time payment of {SITE.priceDisplay} USD (plus any applicable tax/VAT calculated by our payment processor). There are no recurring subscriptions or auto-renewals. Upon payment confirmation, your unlock code is activated in your browser and sent to your checkout email address.
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-lg font-bold text-stone-950">4. Refund &amp; Cancellation Mechanism</h2>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>
+              <strong>14-Day Refund Window:</strong> If an export or digital purchase does not meet your expectations, you may request a full refund within <strong>14 calendar days</strong> of your purchase date.
+            </li>
+            <li>
+              <strong>How to Request a Refund:</strong> Email{' '}
+              <a href={`mailto:${SITE.email}`} class="font-semibold text-teal-700 underline">{SITE.email}</a> with the subject line <em>"Refund Request"</em> and include your order ID or checkout email address.
+            </li>
+            <li>
+              <strong>Processing Timeline &amp; Access Revocation:</strong> Approved refunds are processed within <strong>3–5 business days</strong> back to your original payment method. Upon refund, the corresponding unlock code is revoked.
+            </li>
+            <li>
+              <strong>Cancellation Mechanism:</strong> Because purchases on {SITE.name} are one-time payments with no recurring billing, no subscription cancellation is required. You may stop using the service at any time or email{' '}
+              <a href={`mailto:${SITE.email}`} class="font-semibold text-teal-700 underline">{SITE.email}</a> to deactivate your unlock code and delete associated support records. See our{' '}
+              <a href="/refund/" class="font-semibold text-teal-700 underline">Refund Policy</a> for full details.
+            </li>
+          </ul>
+        </section>
+      </>
+    ) : (
+      <>
+        <section class="space-y-3">
+          <h2 class="text-lg font-bold text-stone-950">3. Free Access, Advertising &amp; Affiliate Disclosure</h2>
+          <p>
+            Core tools, lookup tables, and comparison features on {SITE.name} are provided free of charge. {SITE.name} is reader-supported and may display contextual advertising or include tracked referral/partner links (routed via <code>/api/go</code> with <code>rel="sponsored nofollow"</code>). When you click a third-party partner link or request a quote, we may earn a commission at zero additional cost to you.
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-lg font-bold text-stone-950">4. Third-Party Services &amp; Vendor Terms</h2>
+          <p>
+            {SITE.name} does not directly charge readers for core access. Any subscription, software license, or service purchase completed on a third-party partner website is governed exclusively by that vendor's own terms and refund policy. See our{' '}
+            <a href="/editorial-policy/" class="font-semibold text-teal-700 underline">Editorial Policy</a> or{' '}
+            <a href="/contact/" class="font-semibold text-teal-700 underline">Contact page</a> for commercial disclosure details.
+          </p>
+        </section>
+      </>
+    )}
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">5. User Conduct, Breach &amp; Account / Access Handling</h2>
+      <p>You agree not to use {SITE.name} to:</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Generate unlawful, fraudulent, counterfeit, or trademark-infringing documents or materials.</li>
+        <li>Scrape, reverse-engineer, circumvent unlock controls, or send automated abusive traffic to our endpoints.</li>
+        <li>Publicly share or resell unlock codes, or file abusive/fraudulent chargebacks after receiving valid digital delivery.</li>
+      </ul>
+      <p>
+        <strong>Enforcement &amp; Handling of Breaches:</strong> Where a material breach, payment fraud, or unlock-code abuse occurs, {SITE.name} may issue a written cure notice, immediately suspend or permanently revoke the affected unlock code and access, and deny refund requests tied to confirmed fraud or unauthorized redistribution. Users may appeal any access restriction within 14 days by emailing{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold text-teal-700 underline">{SITE.email}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">6. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>
+        <strong>Informational &amp; Formatting Tool Disclaimer:</strong> {SITE.name} provides formatting tools and general reference resources only and does not provide formal legal, tax, financial, or regulatory advice. You remain solely responsible for reviewing and verifying your final outputs against applicable local, state, federal, or international requirements before use.
+      </p>
+      <p>
+        <strong>"AS IS" Disclaimer:</strong> To the maximum extent permitted by law, {SITE.name} is provided <strong>"AS IS" and "AS AVAILABLE"</strong> without warranties of any kind, express or implied, including implied warranties of merchantability, fitness for a particular purpose, non-infringement, or uninterrupted availability.
+      </p>
+      <p>
+        <strong>Limitation of Liability:</strong> To the fullest extent permitted by applicable law, neither {SITE.name} nor its operators or service providers shall be liable for any indirect, incidental, special, consequential, or punitive damages (including lost profits, printing costs, regulatory fines, or business interruption). Our total aggregate liability for any claim arising out of or relating to these Terms shall not exceed the total amount you actually paid to {SITE.name} during the <strong>twelve (12) months</strong> preceding the claim{isPaidSite ? ` (or ${SITE.priceDisplay}, whichever is greater)` : ' (or $10.00 USD, whichever is greater)'}.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">7. Intellectual Property, Updates &amp; Contact</h2>
+      <p>
+        All site software, template layouts, and original documentation remain the property of {SITE.name}; you retain full ownership of the content you enter into the tool. We may update these Terms periodically, with changes reflected by the effective date above. For legal or contract inquiries, contact{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold text-teal-700 underline">{SITE.email}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

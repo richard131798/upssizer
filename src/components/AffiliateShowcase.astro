@@ -1,0 +1,6 @@
+---
+import CoreAffiliateShowcase from '@mf/core/astro/AffiliateShowcase.astro';
+import { SITE } from '../config/site';
+export type { AffiliateItem } from '@mf/core/astro/AffiliateShowcase.astro';
+---
+<CoreAffiliateShowcase site={SITE} {...Astro.props} />

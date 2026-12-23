@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../../components/MicroFeedbackBar.astro';
+import { SITE } from '../../config/site';
+
+const hreflangLinks = [
+  { lang: 'en', href: `${SITE.url}/` },
+  { lang: 'de', href: `${SITE.url}/de/` },
+  { lang: 'fr', href: `${SITE.url}/fr/` },
+  { lang: 'ja', href: `${SITE.url}/ja/` },
+  { lang: 'x-default', href: `${SITE.url}/` },
+];
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'UPSSizer 230V USV Rechner (VA, Watt & Überbrückungszeit)',
+  description: 'Kostenloser 230V USV-Rechner für Deutschland & EU: Berechnet VA-Leistung mit 25 % Reserve, reale Peukert-Überbrückungszeit (k=1,15) und reine Sinuswelle für Active-PFC Netzteile.',
+  url: `${SITE.url}/de/`,
+  inLanguage: 'de',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'EUR' },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Wie viel VA braucht eine USV für einen 500-Watt-PC bei 230V?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Bei 500 W realer Last und Leistungsfaktor 0,70 plus 25 % Sicherheitsreserve benötigen Sie mindestens 625 W und ~893 VA. Eine 1500 VA USV mit reiner Sinuswelle (900–1000 W) bietet sichere Reserve für Active-PFC-Netzteile und ca. 11–13 Minuten Laufzeit.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Warum ist eine reine Sinuswelle für moderne PC-Netzteile und NAS wichtig?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Moderne 80+ Gold/Platinum Netzteile mit Active-PFC überwachen die Netzfrequenz genau. Günstige USVs mit modifizierter (gestufter) Sinuswelle erzeugen Nullspannungspausen beim Umschalten, was zum sofortigen Abschalten des PCs oder NAS führen kann.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="USV Rechner (230V): VA, Watt & Überbrückungszeit"
+  description="Berechnen Sie USV-Leistung in VA & Watt (230V EU-Netz), Peukert-Überbrückungszeit (k=1,15) und Sinuswellen-Bedarf für Gaming-PCs, Synology NAS und Server."
+  lang="de"
+  canonical={`${SITE.url}/de/`}
+  hreflangLinks={hreflangLinks}
+  jsonLd={[appLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pt-7 pb-6 space-y-6" data-track-sec="de-ups-calculator">
+    <header class="space-y-1.5 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color:var(--accent)">230V EU/DE Netz · 25 % Reserve · Peukert k=1,15</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">USV Rechner (230V): VA, Watt &amp; Überbrückungszeit berechnen</h1>
+      <p class="text-xs sm:text-sm max-w-3xl" style="color:var(--muted)">
+        <strong style="color:var(--ink)">Kurzantwort:</strong> Teilen Sie Ihre gemessene Dauerlast (Watt) durch den Leistungsfaktor (0,70 Standard) und addieren Sie 25 % Reserve. Für 230V-Gaming-PCs, Workstations und NAS-Systeme mit Active-PFC-Netzteil empfehlen wir eine 1000–1500 VA USV mit reiner Sinuswelle.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 ui-card p-5 space-y-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <label for="de-watts" class="font-semibold" style="color:var(--ink)">Reale Dauerlast (Watt)</label>
+            <div class="flex items-center gap-1.5">
+              <input id="de-watts" type="number" min="20" max="3500" step="10" value="350" class="w-28 rounded-lg border px-2.5 py-1 text-right font-mono text-sm font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+              <span class="font-mono text-xs" style="color:var(--muted)">W</span>
+            </div>
+          </div>
+          <input id="de-range" type="range" min="20" max="1800" step="10" value="350" class="w-full accent-amber-500 cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-xs">
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">Laufzeit (Min.)</span>
+            <input id="de-mins" type="number" min="2" max="180" step="1" value="15" class="w-full rounded-lg border px-2.5 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">Leistungsfaktor</span>
+            <select id="de-pf" class="w-full rounded-lg border px-2 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="0.6">0,60</option>
+              <option value="0.7" selected>0,70 (PC/Mix)</option>
+              <option value="0.8">0,80 (PFC)</option>
+              <option value="0.9">0,90 (Server)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">Netzteil-Typ</span>
+            <select id="de-wave" class="w-full rounded-lg border px-2 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="active_pfc" selected>Active-PFC / NAS</option>
+              <option value="simulated_ok">Router / Modem</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 ui-card p-5 space-y-4" style="background:var(--surface-alt)">
+        <div class="flex items-center justify-between border-b pb-2.5" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">Empfohlene USV-Klasse</span>
+          <span id="de-wave-badge" class="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold" style="background:var(--status-soft);color:var(--status)">Reine Sinuswelle</span>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span id="de-out-va" class="font-display text-4xl sm:text-5xl font-bold tabular-nums" style="color:var(--ink)">1500</span>
+            <span class="text-base font-mono font-bold" style="color:var(--accent)">VA (230V)</span>
+          </div>
+          <p id="de-out-sub" class="mt-1 text-xs font-mono" style="color:var(--body)">Min. 625 VA · 438 W (+25 %) · 2,2 A @ 230V</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">Peukert-Laufzeit (SLA)</div>
+            <div id="de-out-rt" class="mt-0.5 font-mono font-bold" style="color:var(--status)">~18,3 Min.</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">Akku-Bedarf (Wh)</div>
+            <div id="de-out-wh" class="mt-0.5 font-mono font-bold" style="color:var(--ink)">183 Wh (216 Wh Std.)</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1 text-xs">
+          <a href="/chart/#models" class="ui-btn-primary px-3 py-2 font-bold">18-Modell-Datensatz (CSV) →</a>
+          <a href="/api/go?p=cyberpower-cp1500pfclcd" target="_blank" rel="sponsored nofollow noopener" class="rounded-lg border px-3 py-2 font-semibold" style="background:var(--surface);border-color:var(--border);color:var(--accent)">Referenzgerät prüfen ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-2.5">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Schnelltabelle: 230V USV nach Dauerlast (inkl. Schuko-Stromstärke)</h2>
+      <div class="overflow-x-auto rounded-xl border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Dauerlast</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Typisches Setup</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">USV-Klasse</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">230V Strom</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono text-xs">
+            <tr class="border-b" style="border-color:var(--border)"><td class="px-4 py-2">50 – 100 W</td><td class="px-4 py-2 font-sans">FritzBox + Glasfaser-ONT + 2-Bay NAS</td><td class="px-4 py-2">600 – 850 VA</td><td class="px-4 py-2">0,3 – 0,6 A</td></tr>
+            <tr class="border-b" style="border-color:var(--border)"><td class="px-4 py-2">200 – 350 W</td><td class="px-4 py-2 font-sans">Workstation + 4-Bay NAS (Active-PFC)</td><td class="px-4 py-2">1000 – 1500 VA Sinus</td><td class="px-4 py-2">1,2 – 2,2 A</td></tr>
+            <tr class="border-b" style="border-color:var(--border)"><td class="px-4 py-2">450 – 700 W</td><td class="px-4 py-2 font-sans">Gaming-PC (RTX) + Monitor</td><td class="px-4 py-2">1500 VA (900–1000W)</td><td class="px-4 py-2">2,8 – 4,3 A</td></tr>
+            <tr><td class="px-4 py-2">1.000 – 1.500 W</td><td class="px-4 py-2 font-sans">Homelab-Rack (16A Schuko reicht bis 3000VA)</td><td class="px-4 py-2">2200 – 3000 VA</td><td class="px-4 py-2">6,2 – 9,3 A</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="space-y-2.5" id="faq">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Häufige Fragen zur USV-Dimensionierung</h2>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Wie viel VA braucht eine USV für einen 500-Watt-PC bei 230V?</summary>
+        <p class="mt-2" style="color:var(--body)">Bei 500 W realer Last und Leistungsfaktor 0,70 plus 25 % Sicherheitsreserve benötigen Sie mindestens 625 W und ~893 VA. Eine 1500 VA USV mit reiner Sinuswelle (900–1000 W) bietet sichere Reserve für Active-PFC-Netzteile und ca. 11–13 Minuten Laufzeit.</p>
+      </details>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Warum ist eine reine Sinuswelle für moderne PC-Netzteile und NAS wichtig?</summary>
+        <p class="mt-2" style="color:var(--body)">Moderne 80+ Gold/Platinum Netzteile mit Active-PFC überwachen die Netzfrequenz genau. Günstige USVs mit modifizierter (gestufter) Sinuswelle erzeugen Nullspannungspausen beim Umschalten, was zum sofortigen Abschalten des PCs oder NAS führen kann.</p>
+      </details>
+    </div>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <TopicClusterLinks
+    heading="Weitere USV-Rechner & Fachratgeber (English / International)"
+    pillar={{ title: 'English Main UPS Calculator', href: '/' }}
+    relatedTools={[
+      { title: 'Battery Runtime Calculator (Wh / Ah → Min)', href: '/ups-runtime-calculator/', desc: 'Exakte Peukert-Laufzeit für SLA (k=1,15) vs. LiFePO4 (k=1,05).' },
+      { title: 'VA ↔ Watt & Ampere Umrechner', href: '/va-to-watts-converter/', desc: 'Direkte Umrechnung mit Leistungsfaktor 0,60–0,95 für 230V & 120V.' },
+      { title: 'NAS & Home Lab UPS Rechner', href: '/nas-ups-calculator/', desc: 'Festplatten-Anlaufstrom & NUT/Synology Shutdown-Reserve planen.' },
+    ]}
+    relatedGuides={[
+      { title: 'Pure Sine Wave vs. Simulated Sine Wave Guide', href: '/guides/pure-sine-wave-vs-simulated-sine-ups/', desc: 'Warum Active-PFC Netzteile eine echte Sinuswelle brauchen.' },
+      { title: 'UPS Battery Lifespan: SLA vs. LiFePO4', href: '/guides/ups-battery-replacement-lifespan/', desc: '10-Jahres-Kostenvergleich Blei-Gel vs. LiFePO4.' },
+    ]}
+  />
+
+  <script>
+    import { calculateUpsSize, type WaveformNeed } from '../../lib/sizing-engine';
+
+    const wEl = document.getElementById('de-watts') as HTMLInputElement | null;
+    const rEl = document.getElementById('de-range') as HTMLInputElement | null;
+    const mEl = document.getElementById('de-mins') as HTMLInputElement | null;
+    const pfEl = document.getElementById('de-pf') as HTMLSelectElement | null;
+    const wvEl = document.getElementById('de-wave') as HTMLSelectElement | null;
+
+    function calc() {
+      const r = calculateUpsSize({
+        loadWatts: Number(wEl?.value) || 350,
+        targetMinutes: Number(mEl?.value) || 15,
+        powerFactor: Number(pfEl?.value) || 0.7,
+        waveformNeed: (wvEl?.value as WaveformNeed) || 'active_pfc',
+        voltageV: 230,
+      });
+      const set = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('de-out-va', String(r.recommendedVaTier));
+      set('de-out-sub', `Min. ${r.minVa} VA · ${r.minWatts} W (+25 %) · ${r.ampsAtVoltage} A @ 230V`);
+      set('de-out-rt', `~${r.estimatedRuntimeMin} Min.`);
+      set('de-out-wh', `${r.requiredBatteryWh} Wh (${r.tierBatteryWh} Wh Std.)`);
+      const badge = document.getElementById('de-wave-badge');
+      if (badge) badge.textContent = r.pureSineRequired ? 'Reine Sinuswelle' : 'Simulierte Welle OK';
+    }
+
+    rEl?.addEventListener('input', () => { if (wEl && rEl) wEl.value = rEl.value; calc(); });
+    wEl?.addEventListener('input', () => { if (wEl && rEl) rEl.value = String(Math.min(1800, Number(wEl.value) || 20)); calc(); });
+    [mEl, pfEl, wvEl].forEach((el) => el?.addEventListener('input', calc));
+    calc();
+  </script>
+</BaseLayout>

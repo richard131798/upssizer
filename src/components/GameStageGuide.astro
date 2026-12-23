@@ -1,0 +1,105 @@
+---
+/**
+ * Knit Browser Game Aggregator Stage & Walkthrough Guide
+ * - Clean instant-play stage frame with fullscreen button (zero intrusive overlays)
+ * - Explicit controls table, device compatibility, and verified walkthrough tips
+ */
+export interface ControlRow {
+  input: string;
+  action: string;
+}
+
+interface Props {
+  gameTitle: string;
+  embedUrl?: string;
+  summary: string;
+  controls: ControlRow[];
+  walkthroughTips: string[];
+  deviceNotes: string;
+  lastTested?: string;
+}
+
+const {
+  gameTitle,
+  embedUrl = '',
+  summary,
+  controls = [],
+  walkthroughTips = [],
+  deviceNotes,
+  lastTested = '2026-12-22',
+} = Astro.props;
+---
+
+<section class="mx-auto max-w-5xl px-4 sm:px-6 py-8 space-y-8 text-sm leading-relaxed" style="color:var(--muted)" data-track-sec="game-stage">
+  <div class="rounded-2xl border overflow-hidden" style="background:var(--surface);border-color:var(--border)" data-immersive-stage="1">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs" style="background:var(--surface-alt);border-color:var(--border)">
+      <span class="font-bold" style="color:var(--ink)">{gameTitle} · Instant Browser Play</span>
+      <div class="flex items-center gap-3">
+        <span class="font-mono opacity-80">Tested {lastTested}</span>
+        {embedUrl && (
+          <button type="button" id="game-fs-btn" class="ui-card px-2.5 py-1 font-semibold cursor-pointer" style="color:var(--ink)">
+            Fullscreen
+          </button>
+        )}
+      </div>
+    </div>
+
+    <div id="game-stage-wrap" class="relative w-full aspect-video flex items-center justify-center" style="background:#0B0E14">
+      {embedUrl ? (
+        <iframe
+          src={embedUrl}
+          title={gameTitle}
+          loading="lazy"
+          allow="fullscreen; gamepad"
+          sandbox="allow-scripts allow-same-origin allow-pointer-lock"
+          class="h-full w-full border-0"
+        />
+      ) : (
+        <slot />
+      )}
+    </div>
+  </div>
+
+  <div class="space-y-2">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">About {gameTitle}</h2>
+    <p>{summary}</p>
+  </div>
+
+  <div class="grid gap-6 sm:grid-cols-2">
+    {controls.length > 0 && (
+      <div class="rounded-xl border p-5 space-y-3" style="background:var(--surface);border-color:var(--border)">
+        <h3 class="text-base font-bold" style="color:var(--ink)">Controls</h3>
+        <dl class="space-y-2 text-xs sm:text-sm">
+          {controls.map((c) => (
+            <div class="flex justify-between gap-3 border-b pb-1.5 last:border-b-0" style="border-color:var(--border)">
+              <dt class="font-mono font-semibold" style="color:var(--ink)">{c.input}</dt>
+              <dd class="text-right">{c.action}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )}
+
+    <div class="rounded-xl border p-5 space-y-3" style="background:var(--surface);border-color:var(--border)">
+      <h3 class="text-base font-bold" style="color:var(--ink)">Device compatibility &amp; tips</h3>
+      <p class="text-xs sm:text-sm">{deviceNotes}</p>
+      {walkthroughTips.length > 0 && (
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+          {walkthroughTips.map((tip) => <li>{tip}</li>)}
+        </ul>
+      )}
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('game-fs-btn');
+      var wrap = document.getElementById('game-stage-wrap');
+      if (btn && wrap && wrap.requestFullscreen) {
+        btn.addEventListener('click', function () {
+          wrap.requestFullscreen().catch(function () {});
+        });
+      }
+    })();
+  </script>
+</section>

@@ -1,0 +1,308 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PeukertRuntimeDiagram from '../components/PeukertRuntimeDiagram.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'UPSSizer Battery Runtime Calculator',
+  description: 'Calculate realistic UPS backup runtime in minutes from battery Wh or Ah (12V/24V/48V) and load Watts using Peukert discharge physics (SLA k=1.15 vs LiFePO4 k=1.05).',
+  url: `${SITE.url}/ups-runtime-calculator/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'UPS Battery Runtime Calculator', item: `${SITE.url}/ups-runtime-calculator/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Why is actual UPS runtime shorter than Battery Wh divided by Load Watts?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Two real losses cut runtime sharply: DC-to-AC inverter conversion loses roughly 15% of battery energy as heat, and Peukert’s law (k=1.15 for sealed lead-acid batteries) reduces effective chemical capacity under fast high-amp discharges by 25–50%.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How many Watt-hours (Wh) are inside a standard 1500VA UPS?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Most consumer 1500VA towers (such as the CyberPower CP1500PFCLCD and APC BR1500MS2) use two 12V 9Ah SLA batteries wired in series for 24V × 9Ah = 216 Wh nominal. Commercial units like the APC SMT1500C pack 408 Wh (24V 17Ah).',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="UPS Runtime Calculator: Battery Wh & Ah to Minutes"
+  description="Convert UPS battery Wh or Ah (12V/24V/48V) and load Watts into realistic SLA (Peukert k=1.15) vs. LiFePO4 (k=1.05) backup minutes locally in your browser."
+  jsonLd={[appLd, breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pt-7 pb-6 space-y-6" data-track-sec="runtime-calculator">
+    <header class="space-y-1.5 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color:var(--accent)">Peukert Discharge Physics · 0.85 Inverter Efficiency</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">UPS Battery Runtime Calculator (Wh / Ah to Minutes)</h1>
+      <p class="text-xs sm:text-sm max-w-3xl" style="color:var(--muted)">
+        <strong style="color:var(--ink)">Direct answer:</strong> Multiply battery Voltage × Ah to get nominal Wh (e.g., 24V × 9Ah = 216 Wh), divide your AC load by 0.85 for inverter losses, and apply Peukert exponent k=1.15 for SLA lead-acid packs — a 216 Wh 1500VA UPS holds ~21.8 min at 300W and ~13.7 min at 450W.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left Inputs -->
+      <div class="lg:col-span-7 ui-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border)">
+          <div class="inline-flex rounded-lg border p-0.5 text-xs font-semibold" style="background:var(--surface-alt);border-color:var(--border)">
+            <button type="button" id="rt-mode-wh" class="rounded-md px-3 py-1.5 cursor-pointer" style="background:var(--surface);color:var(--ink)">Enter Battery Wh</button>
+            <button type="button" id="rt-mode-ah" class="rounded-md px-3 py-1.5 cursor-pointer" style="color:var(--muted)">Enter Volts × Ah</button>
+          </div>
+          <span class="font-mono text-[11px]" style="color:var(--muted)">Common pack presets below</span>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button type="button" data-pack="84" class="rounded-lg border px-2.5 py-1 font-mono cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">600VA (84 Wh)</button>
+          <button type="button" data-pack="108" class="rounded-lg border px-2.5 py-1 font-mono cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">850VA (108 Wh)</button>
+          <button type="button" data-pack="144" class="rounded-lg border px-2.5 py-1 font-mono cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">1000VA (144 Wh)</button>
+          <button type="button" data-pack="216" class="rounded-lg border px-2.5 py-1 font-mono cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">1500VA (216 Wh)</button>
+          <button type="button" data-pack="432" class="rounded-lg border px-2.5 py-1 font-mono cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">2200VA (432 Wh)</button>
+        </div>
+
+        <!-- Wh input row -->
+        <div id="rt-wh-wrap" class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <label for="rt-wh" class="font-semibold" style="color:var(--ink)">Battery Capacity (Watt-hours, Wh)</label>
+            <input id="rt-wh" type="number" min="20" max="10000" step="6" value="216" class="w-28 rounded-lg border px-2.5 py-1 text-right font-mono text-sm font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </div>
+          <input id="rt-wh-range" type="range" min="48" max="1000" step="12" value="216" class="w-full accent-amber-500 cursor-pointer" aria-label="Battery Watt-hours slider" />
+        </div>
+
+        <!-- Volts x Ah input row -->
+        <div id="rt-ah-wrap" class="hidden grid grid-cols-2 gap-3 text-xs">
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">DC Bus Voltage</span>
+            <select id="rt-volts" class="w-full rounded-lg border px-2.5 py-2 font-mono text-sm font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="12">12 V (1 battery — 600–850VA)</option>
+              <option value="24" selected>24 V (2× 12V series — 1000–1500VA)</option>
+              <option value="36">36 V (3× 12V series)</option>
+              <option value="48">48 V (4× 12V series — 2200–3000VA)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">String Capacity (Ah)</span>
+            <input id="rt-ah" type="number" min="3" max="200" step="0.5" value="9" class="w-full rounded-lg border px-2.5 py-2 font-mono text-sm font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+        </div>
+
+        <!-- AC Load Watts -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <label for="rt-load" class="font-semibold" style="color:var(--ink)">Connected AC Load (Watts)</label>
+            <input id="rt-load" type="number" min="10" max="5000" step="10" value="300" class="w-28 rounded-lg border px-2.5 py-1 text-right font-mono text-sm font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </div>
+          <input id="rt-load-range" type="range" min="20" max="1500" step="10" value="300" class="w-full accent-amber-500 cursor-pointer" aria-label="Connected load slider" />
+        </div>
+
+        <!-- Inverter Efficiency -->
+        <div class="space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <label for="rt-eff" class="font-semibold" style="color:var(--ink)">Inverter Efficiency (DC → AC)</label>
+            <span id="rt-eff-lbl" class="font-mono font-bold" style="color:var(--accent)">85% (0.85 standard)</span>
+          </div>
+          <input id="rt-eff" type="range" min="0.75" max="0.95" step="0.01" value="0.85" class="w-full accent-amber-500 cursor-pointer" aria-label="Inverter efficiency slider" />
+        </div>
+      </div>
+
+      <!-- Right Live Telemetry -->
+      <div class="lg:col-span-5 ui-card p-5 space-y-4" style="background:var(--surface-alt)">
+        <div class="flex items-center justify-between border-b pb-3" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">Realistic SLA Backup Time</span>
+          <span id="rt-peukert-badge" class="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold" style="background:var(--warn-bg);color:var(--warn-ink)">-41% Peukert</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-baseline gap-2">
+            <span id="rt-out-sla" class="font-display text-4xl sm:text-5xl font-bold tabular-nums" style="color:var(--ink)">21.8</span>
+            <span class="text-base font-mono font-bold" style="color:var(--accent)">minutes (SLA)</span>
+          </div>
+          <p id="rt-out-sub" class="text-xs font-mono" style="color:var(--body)">216 Wh pack · 352.9 W DC draw @ 85% eff.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">Same Wh on LiFePO4</div>
+            <div id="rt-out-lfp" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--status)">~30.8 min</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">Naive Linear Math</div>
+            <div id="rt-out-lin" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--muted)">36.7 min</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">DC Bus Current (24V)</div>
+            <div id="rt-out-amps24" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">14.7 A</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">Year-3 Aged SLA (~70%)</div>
+            <div id="rt-out-aged" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--warn-ink)">~15.3 min</div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="rt-copy" class="ui-btn-primary flex-1 px-3 py-2 text-xs font-bold cursor-pointer">Copy Runtime Summary</button>
+          <a href="/chart/#models" class="rounded-lg border px-3 py-2 text-xs font-semibold text-center" style="background:var(--surface);border-color:var(--border);color:var(--accent)">18 Models →</a>
+        </div>
+      </div>
+    </div>
+
+    <PeukertRuntimeDiagram />
+
+    <!-- Reference Table & Worked Examples -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+      <div class="ui-card p-5 space-y-2.5">
+        <h2 class="font-display text-base font-bold" style="color:var(--ink)">Worked Example: 24V 9Ah SLA vs. LiFePO4 at 450W</h2>
+        <p>
+          A standard 1500VA UPS contains two 12V 9Ah batteries wired in series (24V × 9Ah = 216 Wh). At a 450W gaming PC load with 0.85 inverter efficiency, DC bus draw hits 529.4W (~22.1A on 24V, nearly 2.5C discharge).
+        </p>
+        <p>
+          Naive division predicts 24.5 minutes. Applying Peukert&apos;s law (k=1.15) drops realistic fresh SLA runtime to <strong style="color:var(--ink)">13.7 minutes</strong>. An equal 216 Wh LiFePO4 pack (k=1.05) sustains <strong style="color:var(--status)">20.1 minutes</strong> — 47% longer under heavy discharge.
+        </p>
+      </div>
+      <div class="ui-card p-5 space-y-2.5">
+        <h2 class="font-display text-base font-bold" style="color:var(--ink)">Key Real-World Runtime Boundaries</h2>
+        <ul class="list-disc pl-4 space-y-1.5">
+          <li><strong style="color:var(--ink)">Low-load inverter overhead:</strong> At loads below 40W, the UPS&apos;s own inverter tare draw (8–15W) becomes a major share of battery drain.</li>
+          <li><strong style="color:var(--ink)">Battery age:</strong> After 36 months of float charging in a warm room, VRLA/SLA packs typically retain only 60–75% of original runtime.</li>
+          <li><strong style="color:var(--ink)">Low-voltage cutoff:</strong> Most UPS inverters shut down around 10.5V per 12V block to protect cells from irreversible sulfation.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="space-y-2.5" id="faq">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Runtime Calculator FAQs</h2>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Why is actual UPS runtime shorter than Battery Wh divided by Load Watts?</summary>
+        <p class="mt-2" style="color:var(--body)">Two real losses cut runtime sharply: DC-to-AC inverter conversion loses roughly 15% of battery energy as heat, and Peukert&apos;s law (k=1.15 for sealed lead-acid batteries) reduces effective chemical capacity under fast high-amp discharges by 25–50%.</p>
+      </details>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">How many Watt-hours (Wh) are inside a standard 1500VA UPS?</summary>
+        <p class="mt-2" style="color:var(--body)">Most consumer 1500VA towers (such as the CyberPower CP1500PFCLCD and APC BR1500MS2) use two 12V 9Ah SLA batteries wired in series for 24V × 9Ah = 216 Wh nominal. Commercial units like the APC SMT1500C pack 408 Wh (24V 17Ah).</p>
+      </details>
+    </div>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <TopicClusterLinks
+    heading="Continue sizing your backup power setup"
+    pillar={{ title: 'Main UPS Size Calculator', href: '/' }}
+    relatedTools={[
+      { title: 'UPS VA & Watts Size Calculator', href: '/', desc: 'Compute full VA tier, 25% headroom, and Active-PFC hardware shortlist.' },
+      { title: 'VA to Watts & Amps Converter', href: '/va-to-watts-converter/', desc: 'Convert Volt-Amps, Watts, and 120V/230V Amps across PF 0.6–0.95.' },
+      { title: 'NAS & Home Lab UPS Calculator', href: '/nas-ups-calculator/', desc: 'Calculate 2–8 bay NAS spin-up surge and NUT shutdown margins.' },
+    ]}
+    relatedGuides={[
+      { title: 'UPS Battery Lifespan: SLA vs. LiFePO4 TCO', href: '/guides/ups-battery-replacement-lifespan/', desc: 'Why SLA capacity drops after year 3 and 10-year replacement math.' },
+      { title: 'Pure Sine Wave vs. Simulated Sine Wave UPS', href: '/guides/pure-sine-wave-vs-simulated-sine-ups/', desc: 'Waveform safety rules for Active-PFC PCs and servers.' },
+    ]}
+  />
+
+  <script>
+    import { calculateBatteryRuntime } from '../lib/sizing-engine';
+    import { safeCopyText } from '../lib/tool-ux';
+
+    let mode: 'wh' | 'ah' = 'wh';
+    const whEl = document.getElementById('rt-wh') as HTMLInputElement | null;
+    const whRange = document.getElementById('rt-wh-range') as HTMLInputElement | null;
+    const voltsEl = document.getElementById('rt-volts') as HTMLSelectElement | null;
+    const ahEl = document.getElementById('rt-ah') as HTMLInputElement | null;
+    const loadEl = document.getElementById('rt-load') as HTMLInputElement | null;
+    const loadRange = document.getElementById('rt-load-range') as HTMLInputElement | null;
+    const effEl = document.getElementById('rt-eff') as HTMLInputElement | null;
+
+    const btnWh = document.getElementById('rt-mode-wh');
+    const btnAh = document.getElementById('rt-mode-ah');
+    const whWrap = document.getElementById('rt-wh-wrap');
+    const ahWrap = document.getElementById('rt-ah-wrap');
+    const copyBtn = document.getElementById('rt-copy');
+
+    let summary = '';
+
+    function setMode(next: 'wh' | 'ah') {
+      mode = next;
+      if (btnWh && btnAh) {
+        btnWh.style.background = next === 'wh' ? 'var(--surface)' : 'transparent';
+        btnWh.style.color = next === 'wh' ? 'var(--ink)' : 'var(--muted)';
+        btnAh.style.background = next === 'ah' ? 'var(--surface)' : 'transparent';
+        btnAh.style.color = next === 'ah' ? 'var(--ink)' : 'var(--muted)';
+      }
+      whWrap?.classList.toggle('hidden', next !== 'wh');
+      ahWrap?.classList.toggle('hidden', next !== 'ah');
+      recompute();
+    }
+
+    function recompute() {
+      const wh =
+        mode === 'wh'
+          ? Number(whEl?.value) || 216
+          : (Number(voltsEl?.value) || 24) * (Number(ahEl?.value) || 9);
+      const load = Number(loadEl?.value) || 300;
+      const eff = Number(effEl?.value) || 0.85;
+
+      const r = calculateBatteryRuntime(wh, load, eff);
+      const set = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('rt-eff-lbl', `${Math.round(eff * 100)}% (${eff.toFixed(2)})`);
+      set('rt-out-sla', String(r.estimatedRuntimeMin));
+      set('rt-out-sub', `${r.batteryWh} Wh pack · ${r.dcWatts} W DC draw @ ${Math.round(eff * 100)}% eff.`);
+      set('rt-out-lfp', `~${r.lifepo4RuntimeMin} min`);
+      set('rt-out-lin', `${r.linearRuntimeMin} min`);
+      set('rt-out-amps24', `${r.batteryAmps24V} A`);
+      set('rt-out-aged', `~${(r.estimatedRuntimeMin * 0.7).toFixed(1)} min`);
+      set('rt-peukert-badge', `-${r.peukertLossPct}% Peukert`);
+
+      summary = `UPSSizer Runtime — ${r.batteryWh} Wh @ ${r.loadWatts}W (${Math.round(eff * 100)}% eff): SLA Peukert (k=1.15) = ${r.estimatedRuntimeMin} min, LiFePO4 (k=1.05) = ${r.lifepo4RuntimeMin} min, Linear = ${r.linearRuntimeMin} min.`;
+    }
+
+    btnWh?.addEventListener('click', () => setMode('wh'));
+    btnAh?.addEventListener('click', () => setMode('ah'));
+
+    document.querySelectorAll<HTMLButtonElement>('[data-pack]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const val = b.dataset.pack || '216';
+        setMode('wh');
+        if (whEl) whEl.value = val;
+        if (whRange) whRange.value = String(Math.min(1000, Number(val)));
+        recompute();
+      });
+    });
+
+    whRange?.addEventListener('input', () => { if (whEl && whRange) whEl.value = whRange.value; recompute(); });
+    whEl?.addEventListener('input', () => { if (whEl && whRange) whRange.value = String(Math.min(1000, Number(whEl.value) || 48)); recompute(); });
+    loadRange?.addEventListener('input', () => { if (loadEl && loadRange) loadEl.value = loadRange.value; recompute(); });
+    loadEl?.addEventListener('input', () => { if (loadEl && loadRange) loadRange.value = String(Math.min(1500, Number(loadEl.value) || 20)); recompute(); });
+    [voltsEl, ahEl, effEl].forEach((el) => el?.addEventListener('input', recompute));
+
+    copyBtn?.addEventListener('click', async () => {
+      const ok = await safeCopyText(summary);
+      if (copyBtn) {
+        copyBtn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+        setTimeout(() => (copyBtn.textContent = 'Copy Runtime Summary'), 1800);
+      }
+    });
+
+    recompute();
+  </script>
+</BaseLayout>

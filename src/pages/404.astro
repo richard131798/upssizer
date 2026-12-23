@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout title={`Page Not Found | ${SITE.name}`} noindex={true} pageType="404">
+  <section class="mx-auto max-w-2xl px-4 py-20 text-center space-y-4">
+    <h1 class="text-3xl font-bold text-stone-950">Page Not Found</h1>
+    <p class="text-sm text-stone-600">The page you requested moved or does not exist.</p>
+    <a href={SITE.primaryCtaHref} class="inline-block rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800">{SITE.primaryCtaLabel}</a>
+  </section>
+  <script is:inline>
+    (function () {
+      try {
+        var n = Number(sessionStorage.getItem('_404_cnt') || '0');
+        if (n >= 5) return;
+        sessionStorage.setItem('_404_cnt', String(n + 1));
+      } catch (e) {}
+      fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ type: 'not_found', path: location.pathname }) }).catch(function () {});
+    })();
+  </script>
+</BaseLayout>

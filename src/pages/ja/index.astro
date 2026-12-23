@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../../components/MicroFeedbackBar.astro';
+import { SITE } from '../../config/site';
+
+const hreflangLinks = [
+  { lang: 'en', href: `${SITE.url}/` },
+  { lang: 'de', href: `${SITE.url}/de/` },
+  { lang: 'fr', href: `${SITE.url}/fr/` },
+  { lang: 'ja', href: `${SITE.url}/ja/` },
+  { lang: 'x-default', href: `${SITE.url}/` },
+];
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'UPSSizer 100V UPS容量・稼働時間計算ツール',
+  description: '日本国内100V電源対応の無停電電源装置（UPS）容量計算ツール。消費電力（W）から25%余裕を含むVA・ワット・ポイカート実稼働時間（k=1.15）・正弦波要件をブラウザ上で即算出します。',
+  url: `${SITE.url}/ja/`,
+  inLanguage: 'ja',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'JPY' },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: '100V家庭用コンセント（15A）で使えるUPSの上限は何VAですか？',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: '日本の標準100V/15Aコンセントの定格上限は1500VA（連続負荷は安全のため1200VA/12A目安）です。1500VAを超える2200VA〜3000VAクラスのUPSを導入する場合は、20A/30A専用回路または200V電源が必要になります。',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'ゲーミングPCやSynology NASに正弦波（Pure Sine Wave）UPSが必要な理由は？',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: '近年の80PLUS認証PC電源やNAS電源はActive-PFC回路を搭載しています。矩形波（ステップ波形）UPSの切替時に発生する無電圧区間によって電源保護回路が作動し、バッテリー切替と同時に強制シャットダウンする恐れがあるため、正弦波出力が推奨されます。',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="UPS容量・稼働時間計算ツール（100V・VA/ワット対応）"
+  description="日本の100V/15A電源に対応した無停電電源装置（UPS）容量・稼働時間計算ツール。VA・ワット換算（25%余裕）、ポイカート放電計算、Active-PFC正弦波判定に対応。"
+  lang="ja"
+  canonical={`${SITE.url}/ja/`}
+  hreflangLinks={hreflangLinks}
+  jsonLd={[appLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pt-7 pb-6 space-y-6" data-track-sec="ja-ups-calculator">
+    <header class="space-y-1.5 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color:var(--accent)">日本国内 100V/15A 電源基準 · 余裕率25% · ポイカート k=1.15</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">UPS（無停電電源装置）容量・稼働時間計算ツール（100V）</h1>
+      <p class="text-xs sm:text-sm max-w-3xl" style="color:var(--muted)">
+        <strong style="color:var(--ink)">結論：</strong> 実測消費電力（W）を力率（標準0.70）で割り、25%の安全マージンを掛けた値が最小VAです。Active-PFC搭載のPCやNASには正弦波（Pure Sine Wave）対応の1000VA〜1500VAクラスを選定してください。
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 ui-card p-5 space-y-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <label for="ja-watts" class="font-semibold" style="color:var(--ink)">接続機器の実測消費電力（W）</label>
+            <div class="flex items-center gap-1.5">
+              <input id="ja-watts" type="number" min="20" max="2500" step="10" value="300" class="w-28 rounded-lg border px-2.5 py-1 text-right font-mono text-sm font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+              <span class="font-mono text-xs" style="color:var(--muted)">W</span>
+            </div>
+          </div>
+          <input id="ja-range" type="range" min="20" max="1500" step="10" value="300" class="w-full accent-amber-500 cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-xs">
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">目標稼働時間（分）</span>
+            <input id="ja-mins" type="number" min="2" max="180" step="1" value="15" class="w-full rounded-lg border px-2.5 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">力率（PF）</span>
+            <select id="ja-pf" class="w-full rounded-lg border px-2 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="0.6">0.60</option>
+              <option value="0.7" selected>0.70（PC標準）</option>
+              <option value="0.8">0.80（PFC）</option>
+              <option value="0.9">0.90（サーバー）</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">接続機器種別</span>
+            <select id="ja-wave" class="w-full rounded-lg border px-2 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="active_pfc" selected>Active-PFC / NAS</option>
+              <option value="simulated_ok">ルーター / ONU</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 ui-card p-5 space-y-4" style="background:var(--surface-alt)">
+        <div class="flex items-center justify-between border-b pb-2.5" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">推奨UPS容量クラス</span>
+          <span id="ja-wave-badge" class="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold" style="background:var(--status-soft);color:var(--status)">正弦波 必須</span>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span id="ja-out-va" class="font-display text-4xl sm:text-5xl font-bold tabular-nums" style="color:var(--ink)">1500</span>
+            <span class="text-base font-mono font-bold" style="color:var(--accent)">VA（100V）</span>
+          </div>
+          <p id="ja-out-sub" class="mt-1 text-xs font-mono" style="color:var(--body)">最小 536 VA · 375 W（+25%）· 4.3 A @ 100V</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">推定稼働時間（鉛蓄電池）</div>
+            <div id="ja-out-rt" class="mt-0.5 font-mono font-bold" style="color:var(--status)">約 21.8 分</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">必要バッテリー容量</div>
+            <div id="ja-out-wh" class="mt-0.5 font-mono font-bold" style="color:var(--ink)">157 Wh（標準216 Wh）</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1 text-xs">
+          <a href="/chart/#models" class="ui-btn-primary px-3 py-2 font-bold">18機種スペック比較表（CSV）→</a>
+          <a href="/api/go?p=cyberpower-cp1500pfclcd" target="_blank" rel="sponsored nofollow noopener" class="rounded-lg border px-3 py-2 font-semibold" style="background:var(--surface);border-color:var(--border);color:var(--accent)">正弦波1500VAを見る ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-2.5">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">100V環境 UPS選定早見表（15Aコンセント上限チェック）</h2>
+      <div class="overflow-x-auto rounded-xl border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">実測負荷</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">代表機器構成</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">推奨UPSクラス</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">100V電流目安</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono text-xs">
+            <tr class="border-b" style="border-color:var(--border)"><td class="px-4 py-2">40 – 90 W</td><td class="px-4 py-2 font-sans">光ONU + Wi-Fiルーター + 2ベイNAS</td><td class="px-4 py-2">600 – 850 VA</td><td class="px-4 py-2">0.6 – 1.3 A</td></tr>
+            <tr class="border-b" style="border-color:var(--border)"><td class="px-4 py-2">200 – 350 W</td><td class="px-4 py-2 font-sans">デスクトップPC + 4ベイNAS（Active-PFC）</td><td class="px-4 py-2">1000 – 1500 VA 正弦波</td><td class="px-4 py-2">2.9 – 5.0 A</td></tr>
+            <tr class="border-b" style="border-color:var(--border)"><td class="px-4 py-2">450 – 700 W</td><td class="px-4 py-2 font-sans">RTXゲーミングPC + モニター</td><td class="px-4 py-2">1500 VA（900–1000W 正弦波）</td><td class="px-4 py-2">6.4 – 10.0 A</td></tr>
+            <tr><td class="px-4 py-2">900 W 以上</td><td class="px-4 py-2 font-sans">複数サーバー・ラック（20A専用回路要確認）</td><td class="px-4 py-2">2200 – 3000 VA</td><td class="px-4 py-2">12.9 A〜（15A超過注意）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="space-y-2.5" id="faq">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">よくある質問（100V UPS選定）</h2>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">100V家庭用コンセント（15A）で使えるUPSの上限は何VAですか？</summary>
+        <p class="mt-2" style="color:var(--body)">日本の標準100V/15Aコンセントの定格上限は1500VA（連続負荷は安全のため1200VA/12A目安）です。1500VAを超える2200VA〜3000VAクラスのUPSを導入する場合は、20A/30A専用回路または200V電源が必要になります。</p>
+      </details>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">ゲーミングPCやSynology NASに正弦波（Pure Sine Wave）UPSが必要な理由は？</summary>
+        <p class="mt-2" style="color:var(--body)">近年の80PLUS認証PC電源やNAS電源はActive-PFC回路を搭載しています。矩形波（ステップ波形）UPSの切替時に発生する無電圧区間によって電源保護回路が作動し、バッテリー切替と同時に強制シャットダウンする恐れがあるため、正弦波出力が推奨されます。</p>
+      </details>
+    </div>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <TopicClusterLinks
+    heading="関連UPS計算ツール・技術ガイド（英語詳細版）"
+    pillar={{ title: 'English Main UPS Calculator', href: '/' }}
+    relatedTools={[
+      { title: 'バッテリー稼働時間計算ツール（Wh / Ah → 分）', href: '/ups-runtime-calculator/', desc: '鉛蓄電池（k=1.15）とLiFePO4（k=1.05）の実稼働時間を比較。' },
+      { title: 'VA ⇔ ワット・アンペア換算ツール', href: '/va-to-watts-converter/', desc: '力率0.60〜0.95で100V/120V/230V電流を即時計算。' },
+      { title: 'NAS・ホームラボ用UPS計算ツール', href: '/nas-ups-calculator/', desc: 'HDDスピンアップ電流とNUT自動シャットダウン余裕を算出。' },
+    ]}
+    relatedGuides={[
+      { title: '正弦波 vs. 矩形波UPS 技術ガイド', href: '/guides/pure-sine-wave-vs-simulated-sine-ups/', desc: 'Active-PFC電源で瞬間停止が起きる仕組みと対策。' },
+      { title: 'UPSバッテリー寿命：鉛蓄電池 vs. LiFePO4 10年コスト', href: '/guides/ups-battery-replacement-lifespan/', desc: '3年ごとの交換費用とリン酸鉄リチウムUPSの比較。' },
+    ]}
+  />
+
+  <script>
+    import { calculateUpsSize, type WaveformNeed } from '../../lib/sizing-engine';
+
+    const wEl = document.getElementById('ja-watts') as HTMLInputElement | null;
+    const rEl = document.getElementById('ja-range') as HTMLInputElement | null;
+    const mEl = document.getElementById('ja-mins') as HTMLInputElement | null;
+    const pfEl = document.getElementById('ja-pf') as HTMLSelectElement | null;
+    const wvEl = document.getElementById('ja-wave') as HTMLSelectElement | null;
+
+    function calc() {
+      const r = calculateUpsSize({
+        loadWatts: Number(wEl?.value) || 300,
+        targetMinutes: Number(mEl?.value) || 15,
+        powerFactor: Number(pfEl?.value) || 0.7,
+        waveformNeed: (wvEl?.value as WaveformNeed) || 'active_pfc',
+        voltageV: 100,
+      });
+      const set = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('ja-out-va', String(r.recommendedVaTier));
+      set('ja-out-sub', `最小 ${r.minVa} VA · ${r.minWatts} W（+25%）· ${r.ampsAtVoltage} A @ 100V`);
+      set('ja-out-rt', `約 ${r.estimatedRuntimeMin} 分`);
+      set('ja-out-wh', `${r.requiredBatteryWh} Wh（標準${r.tierBatteryWh} Wh）`);
+      const badge = document.getElementById('ja-wave-badge');
+      if (badge) badge.textContent = r.pureSineRequired ? '正弦波 必須' : '矩形波でも動作可';
+    }
+
+    rEl?.addEventListener('input', () => { if (wEl && rEl) wEl.value = rEl.value; calc(); });
+    wEl?.addEventListener('input', () => { if (wEl && rEl) rEl.value = String(Math.min(1500, Number(wEl.value) || 20)); calc(); });
+    [mEl, pfEl, wvEl].forEach((el) => el?.addEventListener('input', calc));
+    calc();
+  </script>
+</BaseLayout>

@@ -1,0 +1,263 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { VA_PF_REFERENCE_ROWS } from '../lib/sizing-engine';
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'UPSSizer VA to Watts & Amps Converter',
+  description: 'Instant bidirectional Volt-Amps (VA), real Watts (W), and 100V/120V/230V circuit Amps converter with selectable Power Factor (0.60 to 0.95).',
+  url: `${SITE.url}/va-to-watts-converter/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'VA to Watts Converter', item: `${SITE.url}/va-to-watts-converter/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How many Watts is a 1500VA UPS?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'It depends on the UPS output power factor: consumer 0.60 PF models deliver 900W (APC BR1500MS2), 0.67 PF towers deliver 1,000W (CyberPower CP1500PFCLCD), and commercial 0.90 PF models deliver 1,350W (Eaton 9PX 1500RT / Vertiv PSI5).',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What Power Factor should I use when converting Watts to VA?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Use 0.70 as a conservative baseline for mixed home office desks (PC + monitors + routers), 0.80–0.90 for modern Active-PFC server power supplies, and 0.60 when sizing against entry-level consumer standby UPS models.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="VA to Watts Converter: Amps & Power Factor (0.6–0.95)"
+  description="Convert Volt-Amps (VA) to real Watts (W) and 100V/120V/230V Amps instantly with Power Factor selection (0.60–0.95) and 25% UPS headroom tiering."
+  jsonLd={[appLd, breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pt-7 pb-6 space-y-6" data-track-sec="va-watts-converter">
+    <header class="space-y-1.5 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color:var(--accent)">Apparent Power (VA) ↔ Real Power (W) · 100V / 120V / 230V Amps</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">VA to Watts &amp; Amps Converter</h1>
+      <p class="text-xs sm:text-sm max-w-3xl" style="color:var(--muted)">
+        <strong style="color:var(--ink)">Direct answer:</strong> Real Watts equal Volt-Amps multiplied by Power Factor (<code class="font-mono">W = VA × PF</code>), and Volt-Amps equal Watts divided by Power Factor (<code class="font-mono">VA = W / PF</code>). At 0.70 PF, 1000 VA equals 700 W and 1500 VA equals 1,050 W.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 ui-card p-5 space-y-4">
+        <div class="inline-flex rounded-lg border p-0.5 text-xs font-semibold" style="background:var(--surface-alt);border-color:var(--border)">
+          <button type="button" id="cv-dir-va" class="rounded-md px-3 py-1.5 cursor-pointer" style="background:var(--surface);color:var(--ink)">VA → Watts</button>
+          <button type="button" id="cv-dir-w" class="rounded-md px-3 py-1.5 cursor-pointer" style="color:var(--muted)">Watts → VA</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <label class="block space-y-1">
+            <span id="cv-input-label" class="font-semibold" style="color:var(--ink)">Apparent Power (VA)</span>
+            <input id="cv-val" type="number" min="10" max="50000" step="50" value="1500" class="w-full rounded-lg border px-3 py-2 font-mono text-base font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">Power Factor (PF: 0.60 – 0.95)</span>
+            <div class="flex items-center gap-2">
+              <input id="cv-pf" type="range" min="0.60" max="0.95" step="0.05" value="0.70" class="flex-1 accent-amber-500 cursor-pointer" aria-label="Power factor slider" />
+              <span id="cv-pf-val" class="w-12 text-right font-mono text-sm font-bold" style="color:var(--accent)">0.70</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button type="button" data-pf="0.60" class="rounded-lg border px-2.5 py-1 font-mono cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">PF 0.60 (Entry SLA)</button>
+          <button type="button" data-pf="0.70" class="rounded-lg border px-2.5 py-1 font-mono cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">PF 0.70 (Mixed PC)</button>
+          <button type="button" data-pf="0.80" class="rounded-lg border px-2.5 py-1 font-mono cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">PF 0.80 (Active-PFC)</button>
+          <button type="button" data-pf="0.90" class="rounded-lg border px-2.5 py-1 font-mono cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">PF 0.90 (Server/Online)</button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 ui-card p-5 space-y-4" style="background:var(--surface-alt)">
+        <div class="flex items-center justify-between border-b pb-3" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">Converted Output</span>
+          <span id="cv-tier-badge" class="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold" style="background:var(--status-soft);color:var(--status)">1500 VA Class</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-baseline gap-2">
+            <span id="cv-out-main" class="font-display text-4xl sm:text-5xl font-bold tabular-nums" style="color:var(--ink)">1,050</span>
+            <span id="cv-out-unit" class="text-base font-mono font-bold" style="color:var(--accent)">Watts</span>
+          </div>
+          <p id="cv-out-note" class="text-xs leading-relaxed" style="color:var(--body)">PF 0.70–0.80 is the safe baseline for mixed desktop PCs, monitors, and line-interactive UPS loads.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs text-center">
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[10px]" style="color:var(--muted)">120V US</div>
+            <div id="cv-a120" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">12.5 A</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[10px]" style="color:var(--muted)">230V EU/UK</div>
+            <div id="cv-a230" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">6.5 A</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[10px]" style="color:var(--muted)">100V JP</div>
+            <div id="cv-a100" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">15.0 A</div>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" id="cv-copy" class="ui-btn-primary flex-1 px-3 py-2 text-xs font-bold cursor-pointer">Copy Result</button>
+          <a href="/" class="rounded-lg border px-3 py-2 text-xs font-semibold" style="background:var(--surface);border-color:var(--border);color:var(--accent)">Full Runtime Calc →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Reference Table -->
+    <div class="space-y-2.5">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Standard UPS VA-to-Watts &amp; Circuit Current Reference</h2>
+      <div class="overflow-x-auto rounded-xl border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">UPS VA Tier</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">PF 0.60</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">PF 0.70</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">PF 0.80</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">PF 0.90</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">120V Amps</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">230V Amps</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono text-xs">
+            {VA_PF_REFERENCE_ROWS.map((r) => (
+              <tr class="border-b last:border-b-0" style="border-color:var(--border)">
+                <td class="px-4 py-2 font-bold" style="color:var(--ink)">{r.vaTier}</td>
+                <td class="px-4 py-2">{r.pf06}</td>
+                <td class="px-4 py-2">{r.pf07}</td>
+                <td class="px-4 py-2">{r.pf08}</td>
+                <td class="px-4 py-2">{r.pf09}</td>
+                <td class="px-4 py-2">{r.amps120}</td>
+                <td class="px-4 py-2">{r.amps230}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="space-y-2.5" id="faq">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">VA to Watts FAQs</h2>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">How many Watts is a 1500VA UPS?</summary>
+        <p class="mt-2" style="color:var(--body)">It depends on the UPS output power factor: consumer 0.60 PF models deliver 900W (APC BR1500MS2), 0.67 PF towers deliver 1,000W (CyberPower CP1500PFCLCD), and commercial 0.90 PF models deliver 1,350W (Eaton 9PX 1500RT / Vertiv PSI5).</p>
+      </details>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">What Power Factor should I use when converting Watts to VA?</summary>
+        <p class="mt-2" style="color:var(--body)">Use 0.70 as a conservative baseline for mixed home office desks (PC + monitors + routers), 0.80–0.90 for modern Active-PFC server power supplies, and 0.60 when sizing against entry-level consumer standby UPS models.</p>
+      </details>
+    </div>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <TopicClusterLinks
+    heading="Use this conversion in full UPS sizing"
+    pillar={{ title: 'UPS VA, Watts & Runtime Calculator', href: '/' }}
+    relatedTools={[
+      { title: 'UPS Size Calculator (25% Headroom + Models)', href: '/', desc: 'Get exact VA tier, Peukert runtime, and matched Pure Sine models.' },
+      { title: 'UPS Battery Runtime Calculator', href: '/ups-runtime-calculator/', desc: 'Convert Battery Wh / Ah to SLA vs. LiFePO4 runtime minutes.' },
+      { title: 'UPS Chart & 18-Model Spec Dataset', href: '/chart/#models', desc: 'Inspect VA, real Watts, and Power Factor across 18 real UPS units.' },
+    ]}
+    relatedGuides={[
+      { title: 'Pure Sine Wave vs. Simulated Sine Wave UPS', href: '/guides/pure-sine-wave-vs-simulated-sine-ups/', desc: 'Understand Active-PFC power factor correction and waveform dropouts.' },
+    ]}
+  />
+
+  <script>
+    import { convertVaWatts } from '../lib/sizing-engine';
+    import { safeCopyText } from '../lib/tool-ux';
+
+    let dir: 'va' | 'w' = 'va';
+    const valEl = document.getElementById('cv-val') as HTMLInputElement | null;
+    const pfEl = document.getElementById('cv-pf') as HTMLInputElement | null;
+    const btnVa = document.getElementById('cv-dir-va');
+    const btnW = document.getElementById('cv-dir-w');
+    const copyBtn = document.getElementById('cv-copy');
+
+    let summary = '';
+
+    function setDir(next: 'va' | 'w') {
+      dir = next;
+      if (btnVa && btnW) {
+        btnVa.style.background = next === 'va' ? 'var(--surface)' : 'transparent';
+        btnVa.style.color = next === 'va' ? 'var(--ink)' : 'var(--muted)';
+        btnW.style.background = next === 'w' ? 'var(--surface)' : 'transparent';
+        btnW.style.color = next === 'w' ? 'var(--ink)' : 'var(--muted)';
+      }
+      const lbl = document.getElementById('cv-input-label');
+      if (lbl) lbl.textContent = next === 'va' ? 'Apparent Power (VA)' : 'Real Power Load (Watts)';
+      if (valEl) valEl.value = next === 'va' ? '1500' : '600';
+      recompute();
+    }
+
+    function recompute() {
+      const val = Number(valEl?.value) || 1000;
+      const pf = Number(pfEl?.value) || 0.7;
+      const r = dir === 'va' ? convertVaWatts(val, null, pf) : convertVaWatts(null, val, pf);
+
+      const set = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('cv-pf-val', pf.toFixed(2));
+      if (dir === 'va') {
+        set('cv-out-main', r.watts.toLocaleString());
+        set('cv-out-unit', 'Real Watts');
+      } else {
+        set('cv-out-main', r.va.toLocaleString());
+        set('cv-out-unit', 'VA (Apparent)');
+      }
+      set('cv-out-note', r.pfNote);
+      set('cv-tier-badge', `${r.recommendedVaTier} VA (+25% tier)`);
+      set('cv-a120', `${r.amps120V} A`);
+      set('cv-a230', `${r.amps230V} A`);
+      set('cv-a100', `${r.amps100V} A`);
+
+      summary = `${r.va} VA @ PF ${r.powerFactor} = ${r.watts} W (${r.amps120V}A @ 120V, ${r.amps230V}A @ 230V, ${r.amps100V}A @ 100V; +25% tier: ${r.recommendedVaTier} VA).`;
+    }
+
+    btnVa?.addEventListener('click', () => setDir('va'));
+    btnW?.addEventListener('click', () => setDir('w'));
+    document.querySelectorAll<HTMLButtonElement>('[data-pf]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (pfEl) pfEl.value = b.dataset.pf || '0.70';
+        recompute();
+      });
+    });
+    valEl?.addEventListener('input', recompute);
+    pfEl?.addEventListener('input', recompute);
+
+    copyBtn?.addEventListener('click', async () => {
+      const ok = await safeCopyText(summary);
+      if (copyBtn) {
+        copyBtn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+        setTimeout(() => (copyBtn.textContent = 'Copy Result'), 1800);
+      }
+    });
+
+    recompute();
+  </script>
+</BaseLayout>

@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+const isPaidSite = SITE.monetization === 'paid' || SITE.monetization === 'hybrid';
+const isAdOrAffSite = SITE.monetization === 'ads' || SITE.monetization === 'affiliate' || SITE.monetization === 'leadgen' || SITE.monetization === 'hybrid';
+---
+<BaseLayout
+  title={`Privacy Policy | ${SITE.name}`}
+  description={`Privacy Policy for ${SITE.name}: scope of data collection, storage retention periods, Google Analytics and Microsoft Clarity disclosures, and user data rights.`}
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed text-stone-700">
+    <header class="border-b border-stone-200 pb-6 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-teal-700">Privacy &amp; Data Protection</p>
+      <h1 class="text-3xl font-bold text-stone-950">Privacy Policy</h1>
+      <p class="text-xs text-stone-500">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">1. Overview &amp; Controller Contact</h2>
+      <p>
+        {SITE.name} (<strong>{SITE.domain}</strong>) processes core document editing, calculations, and exports locally inside your browser. This Privacy Policy describes what data we collect, how we use it, how long we store it, which third-party providers and analytics scripts are loaded on the site, and how you can exercise your privacy rights. For a plain-English tool-by-tool breakdown, see{' '}
+        <a href="/data-handling/" class="font-semibold text-teal-700 underline">How We Handle Your Data</a>. Contact{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold text-teal-700 underline">{SITE.email}</a> for any privacy request.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">2. Scope of Data Collection &amp; Purposes of Use</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Local Browser Drafts (Not Uploaded):</strong> Inputs entered into our browser tools are saved locally in your browser's <code>localStorage</code> for your convenience and are not uploaded to remote servers.
+        </li>
+        {isPaidSite && (
+          <li>
+            <strong>Order &amp; Fulfillment Records:</strong> When you complete a purchase, our payment processor provides us with your buyer email address, order ID, payment status, provider reference, and unlock code strictly to fulfill digital access, deliver receipts/unlock codes, prevent fraud, and process refunds.
+          </li>
+        )}
+        <li>
+          <strong>Operational Telemetry &amp; Usage Analytics:</strong> We collect page views, anonymized interaction events{isPaidSite ? ' (such as preview exports, checkout clicks, and error reports)' : ' (such as tool usage, outbound partner link clicks, and error reports)'}, referral sources, and browser/device metadata to maintain reliability, fix bugs, and improve the service.
+        </li>
+        <li>
+          <strong>Support Communications:</strong> Emails sent to{' '}
+          <a href={`mailto:${SITE.email}`} class="font-semibold text-teal-700 underline">{SITE.email}</a> are used solely to respond to your support or refund inquiry.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">3. Data Storage &amp; Retention Periods</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Local Browser Storage:</strong> Retained on your device until you clear browser data or reset your draft.
+        </li>
+        {isPaidSite && (
+          <li>
+            <strong>Order &amp; Transaction Records:</strong> Stored on encrypted Cloudflare D1 infrastructure for up to <strong>7 years</strong> from the transaction date to comply with tax, accounting, fraud-prevention, and re-download verification requirements.
+          </li>
+        )}
+        <li>
+          <strong>First-Party Event &amp; Error Logs:</strong> Raw operational event rows are retained for up to <strong>180 days</strong>; aggregated non-identifying statistics may be retained longer.
+        </li>
+        <li>
+          <strong>Third-Party Analytics Retention:</strong> Google Analytics (GA4) retains event data for up to <strong>14 months</strong>, and Microsoft Clarity retains session recordings for up to <strong>30 days</strong> (aggregated heatmaps up to <strong>13 months</strong>).
+        </li>
+        <li>
+          <strong>Support Emails:</strong> Retained for up to <strong>24 months</strong> after resolution unless earlier deletion is requested.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">4. Third-Party Sharing &amp; Analytics Scripts Disclosure</h2>
+      <p>
+        We <strong>never sell or rent</strong> your personal information. Minimal necessary data is shared only with vetted infrastructure, payment, email, and analytics providers:
+      </p>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Google Analytics (GA4):</strong> Loaded on this site (<code>googletagmanager.com</code> / <code>google-analytics.com</code>) to measure aggregated traffic sources, page views, and site engagement via cookies and usage telemetry. You may opt out via the Google Analytics Opt-out Browser Add-on or your browser cookie settings.
+        </li>
+        <li>
+          <strong>Microsoft Clarity:</strong> Loaded on this site (<code>clarity.ms</code>) to collect anonymized behavioral metrics, heatmaps, and session replays (with sensitive inputs masked) to identify usability friction and broken elements under the Microsoft Privacy Statement.
+        </li>
+        {isPaidSite && (
+          <li>
+            <strong>Payment Processors:</strong> Payments are processed directly by authorized PCI-DSS-compliant payment partners (e.g., Waffo, Creem, or Payhip). {SITE.name} never receives or stores your full payment card number or banking credentials.
+          </li>
+        )}
+        {isAdOrAffSite && (
+          <li>
+            <strong>Advertising &amp; Affiliate Partners (incl. Google AdSense):</strong> Third-party advertising networks (such as Google AdSense) and vetted affiliate partners may use cookies or referral tokens to serve relevant ads or attribute partner clicks routed via <code>/api/go</code>. Users may opt out of personalized Google advertising at{' '}
+            <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-700 underline">adssettings.google.com</a>{' '}
+            or via <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" class="font-semibold text-teal-700 underline">aboutads.info</a>.
+          </li>
+        )}
+        <li>
+          <strong>Cloudflare &amp; Resend:</strong> Cloudflare provides edge hosting, security, and D1 database storage; Resend delivers transactional emails and support responses.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">5. Cookies &amp; Tracking Controls</h2>
+      <p>
+        We use essential browser storage (<code>localStorage</code> / <code>sessionStorage</code>) to preserve local state, along with analytics cookies set by Google Analytics and Microsoft Clarity{isAdOrAffSite ? ' and optional advertising/referral cookies from display ad or affiliate networks' : ''}. You may block or delete cookies in your browser settings at any time without affecting core browser tool functionality.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">6. User Data Rights &amp; How to Exercise Them</h2>
+      <p>
+        Under applicable data protection laws (including GDPR, UK GDPR, and CCPA/CPRA), you may request:
+      </p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><strong>Access</strong> to personal data we hold about you;</li>
+        <li><strong>Correction</strong> of inaccurate contact or order email details;</li>
+        <li><strong>Deletion</strong> of your personal data (subject to mandatory statutory tax/accounting record exceptions);</li>
+        <li><strong>Data Portability</strong> in a machine-readable format;</li>
+        <li><strong>Restriction or Opt-Out</strong> of non-essential analytics processing (via browser controls or opt-out tools); and</li>
+        <li><strong>Non-Discrimination</strong> when exercising your privacy rights.</li>
+      </ul>
+      <p>
+        <strong>How to Exercise Your Rights:</strong> Email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold text-teal-700 underline">{SITE.email}</a> with the subject line <em>"Privacy Data Request"</em> and the email address associated with your order or inquiry. After verifying your identity via email confirmation, we will respond within <strong>14–30 calendar days</strong> at no charge.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-stone-950">7. Children's Privacy &amp; Policy Updates</h2>
+      <p>
+        {SITE.name} is not directed at children under 13 (or 16 in the EEA), and we do not knowingly collect personal data from children. Updates to this Privacy Policy will be posted on this page with an updated effective date.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

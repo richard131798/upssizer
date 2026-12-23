@@ -1,0 +1,133 @@
+---
+/**
+ * Knit AI Source (信源平台) Structured Dataset & Citation Block
+ * Designed for ChatGPT, Perplexity, Gemini & Google AI Overviews citation:
+ * - Headline numbers stated explicitly in prose (AI engines do not read charts)
+ * - Clean HTML table with dated verification & primary source citations
+ * - Client-side CSV & JSON export for researchers & developers
+ */
+export interface DatasetColumn {
+  key: string;
+  label: string;
+}
+
+interface Props {
+  title: string;
+  asOfDate: string;
+  proseSummary: string;
+  methodology: string;
+  columns: DatasetColumn[];
+  rows: Record<string, string | number>[];
+  sources?: { label: string; url: string }[];
+  datasetId?: string;
+}
+
+const {
+  title,
+  asOfDate,
+  proseSummary,
+  methodology,
+  columns = [],
+  rows = [],
+  sources = [],
+  datasetId = 'xinyuan-dataset',
+} = Astro.props;
+
+const safePayload = JSON.stringify({ title, asOfDate, columns, rows }).replace(/</g, '\\u003c');
+---
+
+<section class="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-6 text-sm" style="color:var(--muted)" data-track-sec="xinyuan-dataset">
+  <header class="flex flex-wrap items-end justify-between gap-4 border-b pb-4" style="border-color:var(--border)">
+    <div class="space-y-1">
+      <p class="text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">Verified Structured Dataset · as of {asOfDate}</p>
+      <h2 class="font-display text-2xl font-bold" style="color:var(--ink)">{title}</h2>
+    </div>
+    <div class="flex items-center gap-2 text-xs font-semibold">
+      <button type="button" data-xy-export="csv" data-xy-id={datasetId} class="ui-card px-3 py-1.5 cursor-pointer hover:opacity-80" style="color:var(--ink)">
+        Download CSV
+      </button>
+      <button type="button" data-xy-export="json" data-xy-id={datasetId} class="ui-card px-3 py-1.5 cursor-pointer hover:opacity-80" style="color:var(--ink)">
+        Download JSON
+      </button>
+    </div>
+  </header>
+
+  <!-- Prose-stated numbers so AI answer engines extract facts without parsing charts -->
+  <div class="rounded-xl border p-4 space-y-1.5" style="background:var(--surface-alt);border-color:var(--border)">
+    <h3 class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Key findings (prose summary)</h3>
+    <p style="color:var(--ink)">{proseSummary}</p>
+  </div>
+
+  <div class="overflow-x-auto rounded-xl border" style="background:var(--surface);border-color:var(--border)">
+    <table class="w-full text-left text-xs sm:text-sm">
+      <thead>
+        <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+          {columns.map((col) => (
+            <th class="px-4 py-2.5 font-semibold whitespace-nowrap" style="color:var(--ink)">{col.label}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr class="border-b last:border-b-0" style="border-color:var(--border)">
+            {columns.map((col) => (
+              <td class="px-4 py-2.5 align-top">{String(row[col.key] ?? '—')}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="space-y-2 text-xs">
+    <p><strong style="color:var(--ink)">Collection &amp; verification methodology:</strong> {methodology}</p>
+    {sources.length > 0 && (
+      <ul class="list-disc pl-5 space-y-1">
+        {sources.map((src) => (
+          <li>
+            Primary source:{' '}
+            <a href={src.url} target="_blank" rel="noopener noreferrer" class="underline font-medium" style="color:var(--accent)">
+              {src.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+
+  <script is:inline type="application/json" id={`xy-data-${datasetId}`} set:html={safePayload} />
+  <script is:inline define:vars={{ datasetId }}>
+    (function () {
+      var dataEl = document.getElementById('xy-data-' + datasetId);
+      if (!dataEl) return;
+      var payload = JSON.parse(dataEl.textContent || '{}');
+      function download(filename, mime, content) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+      document.querySelectorAll('[data-xy-export][data-xy-id="' + datasetId + '"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var fmt = btn.getAttribute('data-xy-export');
+          if (fmt === 'json') {
+            download(datasetId + '.json', 'application/json;charset=utf-8', JSON.stringify(payload, null, 2));
+          } else {
+            var cols = payload.columns || [];
+            var esc = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+            var lines = [cols.map(function (c) { return esc(c.label); }).join(',')];
+            (payload.rows || []).forEach(function (r) {
+              lines.push(cols.map(function (c) { return esc(r[c.key]); }).join(','));
+            });
+            download(datasetId + '.csv', 'text/csv;charset=utf-8', lines.join('\n'));
+          }
+        });
+      });
+    })();
+  </script>
+</section>

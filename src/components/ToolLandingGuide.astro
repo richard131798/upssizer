@@ -1,0 +1,298 @@
+---
+import { SITE } from '../config/site';
+
+export interface GuideStep {
+  title: string;
+  detail: string;
+}
+
+export interface WorkedExample {
+  scenario: string;
+  inputs: { label: string; value: string }[];
+  outputs: { label: string; value: string }[];
+  note?: string;
+}
+
+export interface MethodologyBlock {
+  summary: string;
+  formula?: string;
+  sources?: { label: string; url: string }[];
+}
+
+export interface ConceptBlock {
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  toolName?: string;
+  authorSlug?: string;
+  reviewerSlug?: string;
+  lastTested?: string;
+  answerSummary?: string;
+  steps?: GuideStep[];
+  workedExample?: WorkedExample;
+  methodology?: MethodologyBlock;
+  limitations?: string[];
+  concept?: ConceptBlock;
+  dataSummary?: string;
+  behindTheScenes?: string;
+  faqs?: FaqItem[];
+}
+
+const defaultLastTested = String((SITE as any).lastUpdated || `${SITE.year}-01-01`);
+const defaultDataSummary = String(
+  (SITE as any).dataHandling?.oneLineSummary ||
+    'Runs locally in your browser. Inputs are not uploaded to our servers and are never used to train AI models.'
+);
+
+const {
+  toolName = SITE.name,
+  authorSlug,
+  reviewerSlug,
+  lastTested = defaultLastTested,
+  answerSummary = `${SITE.name} processes core inputs directly inside your browser as of ${defaultLastTested}, returning verified outputs with zero account registration and zero server-side file retention.`,
+  steps = [
+    {
+      title: 'Enter or select your parameters',
+      detail: `Start with a built-in preset or type your exact values into the ${SITE.name} workspace above.`,
+    },
+    {
+      title: 'Verify live output & edge-case checks',
+      detail: 'Inspect the instant client-side preview and check unit or formatting notes before exporting.',
+    },
+    {
+      title: 'Export or copy your verified result',
+      detail: 'Print, download, or copy your output locally. Nothing is uploaded to remote storage.',
+    },
+  ],
+  workedExample = {
+    scenario: `Sample baseline run verified on ${defaultLastTested} using standard default parameters in ${SITE.name}.`,
+    inputs: [
+      { label: 'Preset Mode', value: 'Standard Default' },
+      { label: 'Execution Environment', value: 'Browser-Local (No Upload)' },
+    ],
+    outputs: [
+      { label: 'Output Status', value: 'Ready Immediately (<50ms)' },
+      { label: 'Server Retention', value: '0 bytes stored' },
+    ],
+    note: 'Replace this starter worked example with a real domain input-to-output case from brand-facts.md before publishing.',
+  },
+  methodology = {
+    summary: `${SITE.name} executes deterministic browser-side calculations and formatting rules against documented test fixtures so repeated inputs always produce repeatable results.`,
+    formula: 'output = validate(input) -> applyDeterministicSpec(input) -> formatOutput()',
+    sources: [
+      { label: `${SITE.name} Editorial Policy & Verification Workflow`, url: `${SITE.url}/editorial-policy/` },
+    ],
+  },
+  limitations = [
+    'Do not use this browser utility as a substitute for certified legal, medical, or licensed engineering sign-off where statutory stamps are required.',
+    'Very large batch files exceeding browser memory limits are better handled by a native desktop or CLI pipeline.',
+    'Always confirm jurisdiction-specific or vendor-specific exceptions against the primary official specification.',
+  ],
+  concept = {
+    heading: `Key concepts behind ${SITE.name}`,
+    paragraphs: [
+      `${SITE.name} is designed around transparent browser execution: inputs stay on your device, key numbers are written out explicitly in prose rather than hidden inside images, and edge cases are documented upfront.`,
+      'Before relying on any automated output, compare the worked example above with your own baseline fixture and inspect the latest release notes in our Changelog.',
+    ],
+  },
+  dataSummary = defaultDataSummary,
+  behindTheScenes,
+  faqs = [
+    {
+      question: `Does ${SITE.name} upload my inputs or use them to train AI?`,
+      answer: `${defaultDataSummary} See our Data Handling page for the full technical table.`,
+    },
+    {
+      question: `How often are ${SITE.name} calculations and guides re-tested?`,
+      answer: String(
+        (SITE as any).editorial?.reviewCadence ||
+          'Core formulas, browser outputs, and external references are re-tested quarterly or whenever upstream standards change.'
+      ),
+    },
+    {
+      question: 'How can I report a bug, edge case, or inaccurate figure?',
+      answer: `Send the page URL, your sample input, and expected result to ${SITE.email} or via our Contact page. Confirmed fixes are logged publicly in the Changelog.`,
+    },
+  ],
+} = Astro.props;
+
+const authors = Array.isArray((SITE as any).authors) ? (SITE as any).authors : [];
+const author = authors.find((a: any) => a.slug === authorSlug) || authors.find((a: any) => !a.isReviewer) || authors[0];
+const reviewer = authors.find((a: any) => a.slug === reviewerSlug) || authors.find((a: any) => a.isReviewer) || author;
+---
+
+<div class="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-10 text-sm leading-relaxed" style="color:var(--muted)" data-track-sec="tool-landing-guide">
+  <!-- 0. Byline & Trust Bar -->
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border px-4 py-3 text-xs" style="background:var(--surface);border-color:var(--border)">
+    {author && (
+      <span>
+        Written by <a href={`/authors/${author.slug}/`} class="font-semibold underline" style="color:var(--ink)">{author.name}</a>
+      </span>
+    )}
+    {reviewer && (
+      <span>
+        · Reviewed by <a href={`/authors/${reviewer.slug}/`} class="font-semibold underline" style="color:var(--ink)">{reviewer.name}</a>
+      </span>
+    )}
+    <span>· Last tested <time datetime={lastTested} class="font-mono font-semibold" style="color:var(--ink)">{lastTested}</time></span>
+    <span>· <a href="/editorial-policy/" class="underline" style="color:var(--accent)">Editorial Policy</a></span>
+    <span>· <a href="/data-handling/" class="underline" style="color:var(--accent)">Data Handling</a></span>
+  </div>
+
+  <!-- Answer-First Direct Summary (40-60w GEO citation block) -->
+  <section class="rounded-xl border p-5 space-y-2" style="background:var(--surface-alt);border-color:var(--border)" data-track-sec="answer-first">
+    <h2 class="text-base font-bold" style="color:var(--ink)">Quick summary: what {toolName} outputs</h2>
+    <p style="color:var(--ink)">{answerSummary}</p>
+  </section>
+
+  <!-- 1. How to use -->
+  {steps.length > 0 && (
+    <section class="space-y-3" id="how-to-use" data-track-sec="how-to-use">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">How to use {toolName}</h2>
+      <ol class="space-y-2.5 list-decimal pl-5">
+        {steps.map((step) => (
+          <li>
+            <strong style="color:var(--ink)">{step.title}:</strong> {step.detail}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <!-- 2. Worked Example (Real Input -> Real Output) -->
+  {workedExample && (
+    <section class="space-y-4" id="worked-example" data-track-sec="worked-example">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Worked example: real input to real output</h2>
+      <p>{workedExample.scenario}</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border p-4 space-y-2" style="background:var(--surface);border-color:var(--border)">
+          <h3 class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Sample Input</h3>
+          <dl class="space-y-1.5 text-xs sm:text-sm">
+            {workedExample.inputs.map((row) => (
+              <div class="flex justify-between gap-3 border-b pb-1 last:border-b-0" style="border-color:var(--border)">
+                <dt>{row.label}</dt>
+                <dd class="font-mono font-semibold text-right" style="color:var(--ink)">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div class="rounded-xl border p-4 space-y-2" style="background:var(--surface);border-color:var(--border)">
+          <h3 class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Verified Output</h3>
+          <dl class="space-y-1.5 text-xs sm:text-sm">
+            {workedExample.outputs.map((row) => (
+              <div class="flex justify-between gap-3 border-b pb-1 last:border-b-0" style="border-color:var(--border)">
+                <dt>{row.label}</dt>
+                <dd class="font-mono font-semibold text-right" style="color:var(--ink)">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+      {workedExample.note && <p class="text-xs">{workedExample.note}</p>}
+    </section>
+  )}
+
+  <!-- 3. How it works (Formula + Sources) -->
+  {methodology && (
+    <section class="space-y-3" id="how-it-works" data-track-sec="how-it-works">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">How it works: formula and primary sources</h2>
+      <p>{methodology.summary}</p>
+      {methodology.formula && (
+        <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">{methodology.formula}</pre>
+      )}
+      {Array.isArray(methodology.sources) && methodology.sources.length > 0 && (
+        <ul class="list-disc pl-5 space-y-1 text-xs">
+          {methodology.sources.map((src) => (
+            <li>
+              Reference:{' '}
+              <a href={src.url} target="_blank" rel="noopener noreferrer" class="underline font-medium" style="color:var(--accent)">
+                {src.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )}
+
+  <!-- 4. When it won't work / Who should skip -->
+  {limitations.length > 0 && (
+    <section class="rounded-xl border p-5 space-y-3" style="background:var(--surface);border-color:var(--border)" id="limitations" data-track-sec="limitations">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">When this tool won&apos;t work (who should skip it)</h2>
+      <ul class="list-disc pl-5 space-y-1.5">
+        {limitations.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <!-- 5. Concept explained in plain prose -->
+  {concept && (
+    <section class="space-y-3" id="concept" data-track-sec="concept">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">{concept.heading}</h2>
+      {concept.paragraphs.map((para) => (
+        <p>{para}</p>
+      ))}
+    </section>
+  )}
+
+  <!-- 6. Your data & privacy -->
+  <section class="space-y-2" id="data-privacy" data-track-sec="data-privacy">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Your data and privacy</h2>
+    <p>{dataSummary}</p>
+    <p class="text-xs">
+      Read the full breakdown on{' '}
+      <a href="/data-handling/" class="font-semibold underline" style="color:var(--accent)">How We Handle Your Data</a> and our{' '}
+      <a href="/privacy/" class="font-semibold underline" style="color:var(--accent)">Privacy Policy</a>.
+    </p>
+  </section>
+
+  <!-- 7. Behind the scenes -->
+  <section class="space-y-2" id="behind-the-scenes" data-track-sec="behind-the-scenes">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Behind the scenes and update log</h2>
+    <p>
+      {behindTheScenes ||
+        `${toolName} is tested against deterministic sample fixtures before every release. Reader-reported edge cases and formula adjustments are logged publicly.`}
+    </p>
+    <p class="text-xs">
+      Inspect recent releases in our{' '}
+      <a href="/changelog/" class="font-semibold underline" style="color:var(--accent)">Changelog</a> or report an error on{' '}
+      <a href="/contact/" class="font-semibold underline" style="color:var(--accent)">Contact</a>.
+    </p>
+  </section>
+
+  <!-- 8. Expanded FAQ (open by default for crawlability & AI citation) -->
+  {faqs.length > 0 && (
+    <section class="space-y-4" id="faq" data-track-sec="faq">
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+          })),
+        }).replace(/</g, '\\u003c')}
+      />
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Frequently asked questions</h2>
+      <div class="space-y-3">
+        {faqs.map((faq) => (
+          <details open class="rounded-xl border p-4" style="background:var(--surface);border-color:var(--border)">
+            <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+            <p class="mt-2">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+</div>

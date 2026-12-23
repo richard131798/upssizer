@@ -1,0 +1,129 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+import PeukertRuntimeDiagram from '../../components/PeukertRuntimeDiagram.astro';
+---
+
+<GuideArticleLayout
+  title="UPS Battery Lifespan: SLA vs. LiFePO4 Cost Guide"
+  description="Real 3–4 year VRLA/SLA battery aging rules, replacement cartridge costs ($28–$195), and 10-year total cost of ownership vs. LiFePO4 UPS models."
+  eyebrow="Battery Chemistry & TCO Guide"
+  answerFirst="Standard sealed lead-acid (VRLA/SLA) UPS batteries last 3 to 4 years at 77°F (25°C) before losing 30–50% of usable runtime, costing $28 to $195 per replacement pack depending on VA tier. Over a 10-year window, a $260–$320 LiFePO4 1500VA UPS (3,000+ cycles, ~10-year design life) often costs less in total ownership than a $220 SLA unit requiring two battery swaps."
+  datePublished="2026-12-23"
+  dateModified="2026-12-23"
+  pillar={{ title: 'UPS Size & Runtime Calculator', href: '/' }}
+  relatedTools={[
+    { title: 'UPS Battery Runtime Calculator (SLA vs. LiFePO4)', href: '/ups-runtime-calculator/', desc: 'Compare Peukert k=1.15 (SLA) vs. k=1.05 (LiFePO4) runtime side by side.' },
+    { title: 'UPS Size Calculator (with 3-Yr SLA Swap Cost)', href: '/', desc: 'Calculate recommended VA tier and 3-year SLA replacement cost automatically.' },
+    { title: '18-Model SLA & LiFePO4 Spec Dataset', href: '/chart/#models', desc: 'Inspect battery Wh, chemistry, street price, and honest trade-offs across 18 units.' },
+  ]}
+  relatedGuides={[
+    { title: 'Pure Sine Wave vs. Simulated Sine Wave UPS', href: '/guides/pure-sine-wave-vs-simulated-sine-ups/', desc: 'Active-PFC compatibility rules before buying a desktop or NAS UPS.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">1. Why SLA UPS batteries die every 3–4 years (even with zero outages)</h2>
+    <p>
+      Valve-Regulated Lead-Acid (VRLA / AGM / SLA) batteries sit continuously on float charge at ~13.5–13.8 V per 12 V block. Even if your grid never flickers, continuous float current gradually corrodes the positive lead plates and dries out the absorbed glass mat electrolyte.
+    </p>
+    <p>
+      Ambient heat accelerates this exponentially via the Arrhenius rule: <strong style="color:var(--ink)">every 15°F (8.3°C) above 77°F (25°C) cuts VRLA battery lifespan roughly in half</strong>. A 1500VA UPS tucked inside an unventilated 92°F server closet can drop from 20 minutes of runtime to under 2 minutes in as little as 18–24 months.
+    </p>
+  </section>
+
+  <PeukertRuntimeDiagram />
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">2. 10-Year Total Cost of Ownership: 1500VA SLA vs. LiFePO4</h2>
+    <div class="overflow-x-auto rounded-xl border" style="background:var(--surface);border-color:var(--border)">
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead>
+          <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+            <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Cost / Engineering Factor</th>
+            <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">1500VA Pure Sine SLA (e.g. CP1500PFCLCD)</th>
+            <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">1500VA Pure Sine LiFePO4 (e.g. GoldenMate 1500VA)</th>
+          </tr>
+        </thead>
+        <tbody class="text-xs">
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Upfront Hardware Street Price</td>
+            <td class="px-4 py-2.5 font-mono">$210 – $245</td>
+            <td class="px-4 py-2.5 font-mono">$260 – $320</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Nominal Battery Pack</td>
+            <td class="px-4 py-2.5 font-mono">216 Wh (2× 12V 9Ah VRLA)</td>
+            <td class="px-4 py-2.5 font-mono">294 Wh (LiFePO4 BMS)</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Peukert Runtime @ 450W Load</td>
+            <td class="px-4 py-2.5 font-mono">~13.7 min (k=1.15)</td>
+            <td class="px-4 py-2.5 font-mono" style="color:var(--status)">~28.0 min (k=1.05 + higher Wh)</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Expected Battery Swaps in 10 Years</td>
+            <td class="px-4 py-2.5 font-mono">2 to 3 swaps (~$68 × 2.5 = $170)</td>
+            <td class="px-4 py-2.5 font-mono" style="color:var(--status)">0 swaps (8–10 yr / 3,000+ cycles)</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Estimated 10-Year TCO</td>
+            <td class="px-4 py-2.5 font-mono font-bold" style="color:var(--ink)">~$380 – $440</td>
+            <td class="px-4 py-2.5 font-mono font-bold" style="color:var(--status)">~$260 – $320</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">3. Honest trade-offs: When SLA still wins over LiFePO4</h2>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong style="color:var(--ink)">Standardized USB-HID / NUT / SNMP telemetry:</strong> Enterprise SLA units from APC (Smart-UPS) and Eaton (5SC / 9PX) have decades of mature Linux NUT and VMware shutdown drivers plus optional SNMP cards.</li>
+      <li><strong style="color:var(--ink)">Sub-freezing unheated spaces:</strong> LiFePO4 BMS boards refuse to recharge below 32°F (0°C) to prevent lithium plating. In an unheated winter garage, lead-acid handles cold float charging better.</li>
+      <li><strong style="color:var(--ink)">User-replaceable cells:</strong> When an SLA battery ages out at year 3.5, any 12V 9Ah F2-terminal replacement block snaps in within 5 minutes. Many sealed LiFePO4 UPS packs are non-user-serviceable at end of life.</li>
+    </ul>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">4. Annual 2-minute UPS health checklist</h2>
+    <p>
+      Once every 12 months, schedule a controlled battery self-test or briefly unplug mains power while watching the LCD load bar. If battery charge drops from 100% straight to under 40% within 30 seconds at a moderate 300W load — or if the plastic battery case feels hot or swollen — recycle the SLA blocks immediately and swap in fresh F2-terminal 12V 7Ah/9Ah cells.
+    </p>
+  </section>
+
+  <section class="space-y-3" id="faq">
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'Can I put a drop-in 12V LiFePO4 battery inside an older SLA UPS?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Only if the LiFePO4 battery BMS is rated for the UPS’s high peak discharge current (often 35–50A for a 1500VA unit) and accepts standard 13.6–13.8V float voltage without tripping over-current or over-voltage protection. Many low-cost 12V 10Ah LiFePO4 blocks cap discharge at 10A–15A and shut off immediately under a 400W UPS load.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'How much do replacement SLA batteries cost for a 1500VA UPS?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Aftermarket UL-recognized 12V 9Ah F2-terminal SLA pairs cost roughly $50–$75 total, whereas OEM pre-wired cartridges (such as APC RBC trays) typically sell for $95–$145.',
+            },
+          },
+        ],
+      }).replace(/</g, '\\u003c')}
+    />
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Frequently asked questions</h2>
+    <details open class="rounded-xl border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Can I put a drop-in 12V LiFePO4 battery inside an older SLA UPS?</summary>
+      <p class="mt-2">Only if the LiFePO4 battery BMS is rated for the UPS&apos;s high peak discharge current (often 35–50A for a 1500VA unit) and accepts standard 13.6–13.8V float voltage without tripping over-current or over-voltage protection. Many low-cost 12V 10Ah LiFePO4 blocks cap discharge at 10A–15A and shut off immediately under a 400W UPS load.</p>
+    </details>
+    <details open class="rounded-xl border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">How much do replacement SLA batteries cost for a 1500VA UPS?</summary>
+      <p class="mt-2">Aftermarket UL-recognized 12V 9Ah F2-terminal SLA pairs cost roughly $50–$75 total, whereas OEM pre-wired cartridges (such as APC RBC trays) typically sell for $95–$145.</p>
+    </details>
+  </section>
+</GuideArticleLayout>

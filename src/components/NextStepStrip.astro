@@ -1,0 +1,6 @@
+---
+import CoreNextStepStrip from '@mf/core/astro/NextStepStrip.astro';
+import { SITE } from '../config/site';
+export type { NextStepItem, NextStepTheme } from '@mf/core/astro/NextStepStrip.astro';
+---
+<CoreNextStepStrip site={SITE} {...Astro.props} />

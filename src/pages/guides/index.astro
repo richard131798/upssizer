@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../../components/TopicClusterLinks.astro';
+import { SITE } from '../../config/site';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Engineering Guides', item: `${SITE.url}/guides/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What is the difference between Standby, Line-Interactive, and Online UPS topologies?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Standby UPS units ($70–$130) switch to battery in 6–10 ms without voltage regulation. Line-Interactive AVR units ($145–$640) buck/boost brownouts without draining battery and transfer in 4–8 ms. Double-Conversion Online units ($1,150+) regenerate AC continuously at 0 ms transfer time.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How often should you test or replace a UPS battery pack?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Run a 30-second unplug load test once every 12 months. Plan to replace sealed lead-acid (SLA/VRLA) battery blocks every 3 to 4 years ($28–$195 depending on VA tier), or choose a LiFePO4 UPS rated for 8 to 10 years and 3,000+ cycles.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="UPS Engineering Guides & Buying Checklists"
+  description="Practical UPS sizing guides covering Active-PFC Pure Sine Wave compatibility, Standby vs. Line-Interactive vs. Online topologies, and SLA vs. LiFePO4 10-year TCO."
+  canonical={`${SITE.url}/guides/`}
+  jsonLd={[breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="space-y-2 border-b pb-5" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">UPSSizer Technical Library · Updated 2026-12-23</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">UPS Engineering Guides &amp; Reference Checklists</h1>
+      <p class="max-w-3xl">
+        Datasheet-checked backup power guides authored by <a href="/authors/marcus-bennett/" class="underline font-semibold" style="color:var(--ink)">Marcus Bennett</a> and verified by <a href="/authors/priya-nair/" class="underline font-semibold" style="color:var(--ink)">Priya Nair</a> under our <a href="/editorial-policy/" class="underline font-semibold" style="color:var(--accent)">Editorial Policy</a>.
+      </p>
+    </header>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      <article class="ui-card p-5 space-y-3 flex flex-col justify-between">
+        <div class="space-y-2">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color:var(--accent)">Waveform Compatibility</p>
+          <h2 class="font-display text-lg font-bold" style="color:var(--ink)">
+            <a href="/guides/pure-sine-wave-vs-simulated-sine-ups/" class="hover:underline">Pure Sine Wave vs. Simulated Sine Wave UPS (Active-PFC Guide)</a>
+          </h2>
+          <p class="text-xs leading-relaxed">
+            Why 80+ Gold/Platinum PC power supplies, Apple desktops, and NAS units sometimes shut down during stepped-sine battery transfer — plus exact equipment categories where simulated sine wave remains safe.
+          </p>
+        </div>
+        <div class="pt-2">
+          <a href="/guides/pure-sine-wave-vs-simulated-sine-ups/" class="text-xs font-bold underline" style="color:var(--accent)">Read Waveform Guide →</a>
+        </div>
+      </article>
+
+      <article class="ui-card p-5 space-y-3 flex flex-col justify-between">
+        <div class="space-y-2">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color:var(--accent)">Battery Chemistry &amp; TCO</p>
+          <h2 class="font-display text-lg font-bold" style="color:var(--ink)">
+            <a href="/guides/ups-battery-replacement-lifespan/" class="hover:underline">UPS Battery Lifespan: 3-Year SLA Costs vs. LiFePO4 TCO</a>
+          </h2>
+          <p class="text-xs leading-relaxed">
+            Real 10-year ownership math comparing 1500VA sealed lead-acid cartridge replacements ($68 every 3 years) against modern 3,000-cycle LiFePO4 UPS packs, heat aging rules, and annual load-test checklists.
+          </p>
+        </div>
+        <div class="pt-2">
+          <a href="/guides/ups-battery-replacement-lifespan/" class="text-xs font-bold underline" style="color:var(--accent)">Read Battery Lifespan Guide →</a>
+        </div>
+      </article>
+    </div>
+
+    <!-- UPS Topology Reference Comparison Table -->
+    <section class="space-y-3">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">UPS Topology Quick Reference: Standby vs. Line-Interactive vs. Online</h2>
+      <div class="overflow-x-auto rounded-xl border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">UPS Topology</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Transfer Time</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Typical Efficiency</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Street Price Band</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Best Use Case</th>
+            </tr>
+          </thead>
+          <tbody class="text-xs">
+            <tr class="border-b" style="border-color:var(--border)">
+              <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Standby (Offline)</td>
+              <td class="px-4 py-2.5 font-mono">6–10 ms</td>
+              <td class="px-4 py-2.5 font-mono">98–99%</td>
+              <td class="px-4 py-2.5 font-mono">$70 – $130</td>
+              <td class="px-4 py-2.5">Fiber ONT, cable modem, Wi-Fi router, 2-bay NAS</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border)">
+              <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Line-Interactive (AVR)</td>
+              <td class="px-4 py-2.5 font-mono">2–8 ms</td>
+              <td class="px-4 py-2.5 font-mono">96–98%</td>
+              <td class="px-4 py-2.5 font-mono">$145 – $640</td>
+              <td class="px-4 py-2.5">Active-PFC gaming PCs, Macs, 4–8 bay NAS, small racks</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Double-Conversion Online</td>
+              <td class="px-4 py-2.5 font-mono" style="color:var(--status)">0 ms (Zero)</td>
+              <td class="px-4 py-2.5 font-mono">88–92%</td>
+              <td class="px-4 py-2.5 font-mono">$1,150 – $2,400</td>
+              <td class="px-4 py-2.5">Dirty generator feeds, lab instruments, critical servers</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Core Electrical Sizing Formulas Reference Block -->
+    <section class="ui-card p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Core UPS Sizing &amp; Peukert Runtime Formulas</h2>
+        <a href="/" class="ui-btn-primary px-3 py-1.5 text-xs font-bold">Run Interactive Calculator →</a>
+      </div>
+      <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs leading-relaxed" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)"><code>Min_Watts      = ceil(Load_Watts * 1.25)                 # 25% surge &amp; aging headroom
+Min_VA         = ceil((Load_Watts / Power_Factor) * 1.25) # PF 0.70 desktop, 0.85-0.90 server
+DC_Watts       = Load_Watts / 0.85                        # 85% DC-to-AC inverter efficiency
+Runtime_Hours  = 20 * (Battery_Wh / (DC_Watts * 20))^1.15 # Peukert k=1.15 (SLA), k=1.05 (LiFePO4)</code></pre>
+    </section>
+
+    <!-- 5-Step Pre-Purchase UPS Buying Checklist -->
+    <section class="ui-card p-6 space-y-4">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">5-Step UPS Buying Checklist Before You Order</h2>
+      <ol class="list-decimal pl-5 space-y-2.5 text-xs sm:text-sm">
+        <li><strong style="color:var(--ink)">Measure actual wall Watts, not PSU nameplate:</strong> Sum real continuous load (or plug in a Kill A Watt meter) and add 25% headroom via our <a href="/" class="underline font-semibold" style="color:var(--accent)">UPS Size Calculator</a>.</li>
+        <li><strong style="color:var(--ink)">Verify Pure Sine Wave for Active-PFC gear:</strong> Any modern 80+ Bronze/Gold/Platinum PC PSU, Mac Studio, workstation, or NAS should run on Pure Sine output.</li>
+        <li><strong style="color:var(--ink)">Check battery Wh, not VA alone:</strong> Two 1500VA towers can have vastly different runtimes (216 Wh on consumer towers vs. 408 Wh on the APC SMT1500C). Verify with our <a href="/ups-runtime-calculator/" class="underline font-semibold" style="color:var(--accent)">Peukert Runtime Calculator</a>.</li>
+        <li><strong style="color:var(--ink)">Confirm USB-HID / NUT support for unattended servers:</strong> If backing up Synology DSM, TrueNAS, or Proxmox, verify standard USB-HID support so arrays unmount before battery depletion.</li>
+        <li><strong style="color:var(--ink)">Verify receptacle amps for 2200VA+:</strong> At 120V in North America, 2200VA and 3000VA units require 20A (NEMA 5-20P) or 30A (L5-30P) wall outlets — check <a href="/va-to-watts-converter/" class="underline font-semibold" style="color:var(--accent)">circuit Amps</a> before purchasing.</li>
+      </ol>
+    </section>
+
+    <section class="space-y-2.5" id="faq">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Quick Guide FAQs</h2>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">What is the difference between Standby, Line-Interactive, and Online UPS topologies?</summary>
+        <p class="mt-2" style="color:var(--body)">Standby UPS units ($70–$130) switch to battery in 6–10 ms without voltage regulation. Line-Interactive AVR units ($145–$640) buck/boost brownouts without draining battery and transfer in 4–8 ms. Double-Conversion Online units ($1,150+) regenerate AC continuously at 0 ms transfer time.</p>
+      </details>
+      <details open class="rounded-xl border p-4 text-xs sm:text-sm" style="background:var(--surface);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">How often should you test or replace a UPS battery pack?</summary>
+        <p class="mt-2" style="color:var(--body)">Run a 30-second unplug load test once every 12 months. Plan to replace sealed lead-acid (SLA/VRLA) battery blocks every 3 to 4 years ($28–$195 depending on VA tier), or choose a LiFePO4 UPS rated for 8 to 10 years and 3,000+ cycles.</p>
+      </details>
+    </section>
+  </section>
+
+  <TopicClusterLinks
+    heading="Interactive UPSSizer calculators & open datasets"
+    pillar={{ title: 'UPS Size Calculator', href: '/' }}
+    relatedTools={[
+      { title: 'UPS VA, Watts & Runtime Calculator', href: '/', desc: 'Compute exact VA tier, 25% headroom, Peukert runtime, and Pure Sine matches.' },
+      { title: 'UPS Chart & 18-Model Spec Table (CSV/JSON)', href: '/chart/', desc: 'Compare 18 verified SLA and LiFePO4 UPS models side by side.' },
+      { title: 'NAS & Home Lab UPS Calculator', href: '/nas-ups-calculator/', desc: 'Model 2–8 bay NAS spin-up loads and automated NUT safe shutdown.' },
+      { title: 'VA to Watts & Amps Converter', href: '/va-to-watts-converter/', desc: 'Convert VA, real Watts, and 100V/120V/230V Amps instantaneously.' },
+    ]}
+  />
+</BaseLayout>

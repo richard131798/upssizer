@@ -1,0 +1,143 @@
+---
+import { SITE } from '../config/site';
+
+/**
+ * Knit Foreign-Trade B2B Factory Specification & RFQ Block
+ * Built per Flashbay / B2B E-E-A-T teardown:
+ * - Concrete specs, tolerances, MOQ tiers & lead times
+ * - Explicit "What we make / What we don't do" trust boundary
+ * - Direct RFQ contact CTA without fake inflated reviews
+ */
+export interface SpecRow {
+  parameter: string;
+  specification: string;
+  toleranceOrNote?: string;
+}
+
+export interface MoqTier {
+  quantity: string;
+  unitPriceRange: string;
+  leadTime: string;
+  sampleNote?: string;
+}
+
+interface Props {
+  productTitle: string;
+  summary: string;
+  specs: SpecRow[];
+  moqTiers: MoqTier[];
+  whatWeDo: string[];
+  whatWeDontDo: string[];
+  qcNotes: string[];
+  asOfDate?: string;
+}
+
+const {
+  productTitle,
+  summary,
+  specs = [],
+  moqTiers = [],
+  whatWeDo = [],
+  whatWeDontDo = [],
+  qcNotes = [],
+  asOfDate = String((SITE as any).lastUpdated || `${SITE.year}-01-01`),
+} = Astro.props;
+---
+
+<section class="mx-auto max-w-5xl px-4 sm:px-6 py-10 space-y-8 text-sm leading-relaxed" style="color:var(--muted)" data-track-sec="b2b-factory-spec">
+  <header class="space-y-2 border-b pb-5" style="border-color:var(--border)">
+    <p class="text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">Direct Manufacturing Specification · Updated {asOfDate}</p>
+    <h2 class="font-display text-2xl font-bold" style="color:var(--ink)">{productTitle}</h2>
+    <p style="color:var(--ink)">{summary}</p>
+  </header>
+
+  {specs.length > 0 && (
+    <div class="space-y-3">
+      <h3 class="text-base font-bold" style="color:var(--ink)">Technical specifications &amp; tolerances</h3>
+      <div class="overflow-x-auto rounded-xl border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Parameter</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Standard Spec</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Tolerance / Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {specs.map((row) => (
+              <tr class="border-b last:border-b-0" style="border-color:var(--border)">
+                <th class="px-4 py-2.5 font-medium" style="color:var(--ink)">{row.parameter}</th>
+                <td class="px-4 py-2.5 font-mono text-xs sm:text-sm">{row.specification}</td>
+                <td class="px-4 py-2.5">{row.toleranceOrNote || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )}
+
+  {moqTiers.length > 0 && (
+    <div class="space-y-3">
+      <h3 class="text-base font-bold" style="color:var(--ink)">MOQ tiers &amp; typical production lead times</h3>
+      <div class="overflow-x-auto rounded-xl border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Order Quantity</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Indicative Unit Range</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Production Lead Time</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Sample Policy</th>
+            </tr>
+          </thead>
+          <tbody>
+            {moqTiers.map((tier) => (
+              <tr class="border-b last:border-b-0" style="border-color:var(--border)">
+                <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">{tier.quantity}</td>
+                <td class="px-4 py-2.5 font-mono">{tier.unitPriceRange}</td>
+                <td class="px-4 py-2.5">{tier.leadTime}</td>
+                <td class="px-4 py-2.5">{tier.sampleNote || 'Pre-production sample available'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )}
+
+  {(whatWeDo.length > 0 || whatWeDontDo.length > 0) && (
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="rounded-xl border p-5 space-y-2" style="background:var(--surface);border-color:var(--border)">
+        <h3 class="text-sm font-bold" style="color:var(--ink)">What we manufacture directly</h3>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+          {whatWeDo.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="rounded-xl border p-5 space-y-2" style="background:var(--surface);border-color:var(--border)">
+        <h3 class="text-sm font-bold" style="color:var(--ink)">What we do not do (scope limits)</h3>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+          {whatWeDontDo.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  )}
+
+  {qcNotes.length > 0 && (
+    <div class="space-y-2">
+      <h3 class="text-base font-bold" style="color:var(--ink)">Quality control &amp; inspection process</h3>
+      <ul class="list-disc pl-5 space-y-1.5">
+        {qcNotes.map((note) => <li>{note}</li>)}
+      </ul>
+    </div>
+  )}
+
+  <div class="rounded-xl border p-5 flex flex-wrap items-center justify-between gap-4" style="background:var(--surface-alt);border-color:var(--border)">
+    <div class="space-y-1 max-w-xl">
+      <h3 class="text-base font-bold" style="color:var(--ink)">Request a written factory quote or live video tour</h3>
+      <p class="text-xs">Send your CAD/artwork, target quantity, and destination port. Typical engineering reply: {(SITE as any).editorial?.responseTime || 'within 2 business days'}.</p>
+    </div>
+    <a href="/contact/" class="ui-btn-primary px-5 py-2.5 text-xs font-bold whitespace-nowrap">
+      Request Custom Quote →
+    </a>
+  </div>
+</section>

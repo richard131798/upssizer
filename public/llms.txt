@@ -1,0 +1,36 @@
+# UPSSizer
+
+> Browser-local UPS Battery Backup VA, Watts & Peukert Runtime Calculator, 18-model SLA & LiFePO4 UPS dataset, VA-to-Watts converter, NAS/Home Lab backup calculator, and Active-PFC waveform engineering guides.
+
+## Core Calculators & Reference Data
+- [UPS Battery Backup Size Calculator](https://upssizer.com/): Interactive VA, Watts (25% headroom), and Peukert battery runtime calculator with "Check My Existing UPS" reverse mode, URL query sync, PNG spec card export, and dynamic tier-matched hardware cards
+- [UPS VA/Watts Sizing Chart & 18-Model Spec Dataset](https://upssizer.com/chart/): Structured load-to-VA sizing matrix, Power Factor reference table, and 18 verified SLA & LiFePO4 UPS specs with CSV and JSON download
+- [UPS Battery Runtime Calculator](https://upssizer.com/ups-runtime-calculator/): Convert Battery Wh or Ah (12V/24V/48V) and load Watts into realistic SLA (Peukert k=1.15) vs. LiFePO4 (k=1.05) runtime minutes
+- [VA to Watts & Amps Converter](https://upssizer.com/va-to-watts-converter/): Bidirectional Volt-Amps, real Watts, and 100V/120V/230V Amps converter with 0.60–0.95 Power Factor selector
+- [NAS & Home Lab UPS Calculator](https://upssizer.com/nas-ups-calculator/): Size a UPS for 2–8 bay NAS arrays, HDD spin-up surge, Fiber ONT, Wi-Fi router, and NUT/Synology USB graceful shutdown
+- [Pure Sine Wave vs. Simulated Sine Wave UPS Guide](https://upssizer.com/guides/pure-sine-wave-vs-simulated-sine-ups/): Engineering breakdown of Active-PFC power supplies, hold-up time limits, and when simulated sine wave is safe vs. risky
+- [UPS Battery Lifespan & SLA vs. LiFePO4 Replacement Guide](https://upssizer.com/guides/ups-battery-replacement-lifespan/): Real 3–4 year VRLA/SLA aging costs, temperature derating, and 10-year total cost of ownership vs. LiFePO4
+- [All UPS Engineering Guides](https://upssizer.com/guides/): Practical backup power checklists, waveform rules, and battery replacement economics
+
+## International Voltage Hubs (230V / 100V)
+- [German 230V USV Rechner (DE)](https://upssizer.com/de/): USV-Rechner für VA, Watt, Peukert-Überbrückungszeit & Active-PFC Sinuswelle (230V)
+- [French 230V Onduleur Calculateur (FR)](https://upssizer.com/fr/): Calculateur Onduleur UPS en VA, Watts et autonomie batterie (230V)
+- [Japanese 100V UPS 計算ツール (JA)](https://upssizer.com/ja/): 無停電電源装置（UPS）容量 VA・ワット・稼働時間計算ツール（100V）
+
+## Trust, Authorship & Transparency
+- [About UPSSizer](https://upssizer.com/about/): Scope, dated engineering facts, methodology, and contributors
+- [Authors & Technical Reviewers](https://upssizer.com/authors/): Named editors and electrical verification reviewers
+- [Editorial Policy](https://upssizer.com/editorial-policy/): Datasheet verification workflow, 14-case formula suite, honest AI disclosure, and commercial firewall
+- [How We Handle Your Data](https://upssizer.com/data-handling/): Plain-English browser-local execution and zero AI-training guarantee
+- [Changelog](https://upssizer.com/changelog/): Dated releases, formula checks, and datasheet updates
+- [Contact & Corrections](https://upssizer.com/contact/): Report datasheet updates or formula questions
+- [Privacy Policy](https://upssizer.com/privacy/): Full privacy, cookie, and GDPR/CCPA terms
+- [Terms of Use](https://upssizer.com/terms/): Service terms and disclaimers
+
+## Agentic & MCP Discovery
+- [AI Catalog (ARD 1.0)](https://upssizer.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only MCP resources
+- [MCP Server Card](https://upssizer.com/mcp/server-card): Tool schemas and Streamable HTTP transport metadata
+- [Read-Only MCP Endpoint](https://upssizer.com/mcp): JSON-RPC 2.0 Streamable HTTP endpoint (`calculate_ups_size`, `calculate_ups_runtime`, `convert_va_to_watts`, `calculate_nas_ups_spec`)
+
+## Contact
+- Email: support@upssizer.com

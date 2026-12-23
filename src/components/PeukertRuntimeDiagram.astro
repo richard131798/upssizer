@@ -1,0 +1,112 @@
+---
+/**
+ * Original Inline SVG Engineering Diagram #1:
+ * Nonlinear Peukert Battery Runtime Curve vs. Load % (1500VA / 900W / 216 Wh pack)
+ * Compares Ideal Linear Math vs. SLA/VRLA (Peukert k=1.15) vs. LiFePO4 (k=1.05).
+ */
+const points = [
+  { pct: 15, watts: 135, linear: 81.6, sla: 54.6, lfp: 71.4 },
+  { pct: 30, watts: 270, linear: 40.8, sla: 24.6, lfp: 34.5 },
+  { pct: 50, watts: 450, linear: 24.5, sla: 13.7, lfp: 20.1 },
+  { pct: 75, watts: 675, linear: 16.3, sla: 8.6, lfp: 13.1 },
+  { pct: 100, watts: 900, linear: 12.2, sla: 6.1, lfp: 9.7 },
+];
+
+const xForPct = (pct: number) => 68 + ((pct - 10) / 90) * 510;
+const yForMin = (min: number) => 205 - (Math.min(85, min) / 85) * 175;
+
+const toPath = (key: 'linear' | 'sla' | 'lfp') =>
+  points
+    .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${xForPct(p.pct).toFixed(1)} ${yForMin(p[key]).toFixed(1)}`)
+    .join(' ');
+---
+
+<figure class="rounded-xl border p-4 sm:p-5 space-y-3" style="background:var(--surface);border-color:var(--border)">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <p class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--accent)">Engineering Diagram · Peukert Discharge Physics</p>
+      <h3 class="font-display text-sm sm:text-base font-bold" style="color:var(--ink)">Why Doubling UPS Load Cuts Runtime by More Than Half (216 Wh · 1500VA)</h3>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono" style="color:var(--muted)">
+      <span class="inline-flex items-center gap-1.5">
+        <span class="inline-block h-2.5 w-2.5 rounded-sm" style="background:var(--accent)"></span>
+        SLA / VRLA (k=1.15)
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="inline-block h-2.5 w-2.5 rounded-sm" style="background:var(--status)"></span>
+        LiFePO4 (k=1.05)
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="inline-block h-2.5 w-2.5 rounded-sm opacity-45" style="background:var(--muted)"></span>
+        Naive Linear
+      </span>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <svg
+      viewBox="0 0 640 248"
+      role="img"
+      aria-label="Nonlinear UPS runtime curve showing Peukert discharge losses for SLA k=1.15 versus LiFePO4 k=1.05 across 15% to 100% load on a 1500VA 216Wh unit"
+      class="w-full h-auto min-w-[460px]"
+    >
+      {/* Horizontal gridlines (minutes) */}
+      {[0, 20, 40, 60, 80].map((m) => {
+        const y = yForMin(m);
+        return (
+          <g>
+            <line x1="68" y1={y} x2="590" y2={y} stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3" />
+            <text x="58" y={y + 3.5} text-anchor="end" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--muted)">
+              {m}m
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Vertical gridlines (load %) */}
+      {points.map((p) => {
+        const x = xForPct(p.pct);
+        return (
+          <g>
+            <line x1={x} y1="24" x2={x} y2="205" stroke="currentColor" stroke-opacity="0.08" />
+            <text x={x} y="222" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--ink)">
+              {p.pct}%
+            </text>
+            <text x={x} y="236" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="var(--muted)">
+              {p.watts}W
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Naive linear curve */}
+      <path d={toPath('linear')} fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.55" />
+
+      {/* LiFePO4 curve */}
+      <path d={toPath('lfp')} fill="none" stroke="var(--status)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+      {/* SLA Peukert curve */}
+      <path d={toPath('sla')} fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+      {/* Data callout dots */}
+      {points.map((p) => {
+        const x = xForPct(p.pct);
+        const ySla = yForMin(p.sla);
+        const yLfp = yForMin(p.lfp);
+        return (
+          <g>
+            <circle cx={x} cy={yLfp} r="3.5" fill="var(--status)" />
+            <circle cx={x} cy={ySla} r="4" fill="var(--accent)" />
+            <text x={x + 6} y={ySla + 13} font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="var(--accent)">
+              {p.sla}m
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+
+  <figcaption class="text-xs leading-relaxed" style="color:var(--muted)">
+    At 50% load (450W), a standard 216 Wh sealed lead-acid (SLA) 1500VA UPS delivers only <strong>~13.7 min</strong> instead of the naive 24.5 min linear estimate because high DC discharge amps trigger Peukert internal resistance losses (k=1.15). LiFePO4 packs (k=1.05) retain ~45% more usable runtime at high discharge rates.
+  </figcaption>
+</figure>

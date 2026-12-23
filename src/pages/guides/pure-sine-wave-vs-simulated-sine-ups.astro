@@ -1,0 +1,130 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+import SineWaveDiagram from '../../components/SineWaveDiagram.astro';
+---
+
+<GuideArticleLayout
+  title="Pure Sine Wave vs. Simulated Sine Wave UPS Guide"
+  description="Engineering comparison of Pure Sine Wave vs. simulated/stepped sine UPS output for Active-PFC PC power supplies, Macs, NAS units, and home routers."
+  eyebrow="Waveform & Active-PFC Guide"
+  answerFirst="Buy a Pure Sine Wave UPS for any modern PC with an 80+ Active-PFC power supply, Apple desktop, audio interface, or NAS server. Simulated (stepped) sine wave inverters introduce zero-volt dead-time plateaus during battery transfer that can collapse Active-PFC hold-up capacitors and trigger an instant shutdown, even when load is under 50%."
+  datePublished="2026-12-23"
+  dateModified="2026-12-23"
+  pillar={{ title: 'UPS Size & Runtime Calculator', href: '/' }}
+  relatedTools={[
+    { title: 'UPS VA & Watts Size Calculator', href: '/', desc: 'Filter matched hardware strictly to Pure Sine Wave when Active-PFC is selected.' },
+    { title: '18-Model UPS Spec Table (CSV/JSON)', href: '/chart/#models', desc: 'Compare transfer times (0 ms to 10 ms) and Pure vs. Simulated Sine across 18 models.' },
+    { title: 'NAS & Home Lab UPS Calculator', href: '/nas-ups-calculator/', desc: 'Size Pure Sine + USB-HID NUT backups for 2–8 bay NAS arrays.' },
+  ]}
+  relatedGuides={[
+    { title: 'UPS Battery Lifespan: SLA vs. LiFePO4 TCO', href: '/guides/ups-battery-replacement-lifespan/', desc: 'Calculate 10-year SLA battery replacement costs vs. LiFePO4 cells.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">1. Why Active-PFC power supplies reject stepped sine waves</h2>
+    <p>
+      Almost every desktop PC power supply certified 80+ Bronze, Silver, Gold, Platinum, or Titanium — along with Apple Mac Studio, Mac Pro, and enterprise server PSUs — uses an <strong style="color:var(--ink)">Active Power Factor Correction (Active-PFC)</strong> boost converter at its AC input stage. That circuit expects a continuous, smoothly rising and falling sinusoidal voltage at 50 Hz or 60 Hz.
+    </p>
+    <p>
+      Budget standby and entry line-interactive UPS units generate battery power with a Pulse-Width Modulated (PWM) <strong style="color:var(--ink)">simulated or stepped sine wave</strong>. Rather than smoothly crossing zero volts, the output drops to flat 0 V dead-time intervals twice every cycle. When you combine a 4–10 ms mains-to-battery relay transfer time with the first 0 V dead-time step, the total gap can exceed the PSU&apos;s bulk capacitor hold-up time (typically 12–17 ms under load). The Active-PFC controller interprets that gap as a dead wall line and immediately shuts the computer off.
+    </p>
+  </section>
+
+  <SineWaveDiagram />
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">2. Equipment compatibility matrix: When simulated sine is safe vs. risky</h2>
+    <div class="overflow-x-auto rounded-xl border" style="background:var(--surface);border-color:var(--border)">
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead>
+          <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+            <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Equipment Category</th>
+            <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Pure Sine Needed?</th>
+            <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Practical Field Behavior</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Gaming PCs &amp; Workstations (80+ Gold/Plat)</td>
+            <td class="px-4 py-2.5 font-mono font-bold" style="color:var(--status)">Yes — Mandatory</td>
+            <td class="px-4 py-2.5">High risk of hard reboot on transfer under 300W+ GPU/CPU load on stepped sine.</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Synology / TrueNAS / Rack Servers</td>
+            <td class="px-4 py-2.5 font-mono font-bold" style="color:var(--status)">Yes — Strongly Advised</td>
+            <td class="px-4 py-2.5">Redundant server PSUs often fail over or buzz loudly on simulated sine; ZFS corruption risk on hard drop.</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Studio Monitors, DACs &amp; CPAP/Medical</td>
+            <td class="px-4 py-2.5 font-mono font-bold" style="color:var(--status)">Yes — Mandatory</td>
+            <td class="px-4 py-2.5">Linear transformers overheat and emit audible 60 Hz buzz on square/stepped harmonics.</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Fiber ONT, Cable Modem &amp; Wi-Fi Routers</td>
+            <td class="px-4 py-2.5 font-mono" style="color:var(--accent)">No — Simulated OK</td>
+            <td class="px-4 py-2.5">External 12V DC wall-wart switching bricks tolerate stepped sine cleanly (e.g., APC 600VA / Eaton 3S 850).</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Office LCD Monitors &amp; Laptop Chargers</td>
+            <td class="px-4 py-2.5 font-mono" style="color:var(--accent)">Optional</td>
+            <td class="px-4 py-2.5">Most low-wattage universal switching adapters survive stepped sine; laptops also have internal batteries.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">3. Price gap check: Why Pure Sine is usually worth the extra $40</h2>
+    <p>
+      In the 1500VA desktop segment, the price gap between a simulated-sine unit and a Pure Sine Wave unit has narrowed sharply. For example, a simulated-sine 1500VA tower (Eaton 5S 1500LCD or Tripp Lite SMART1500LCDT) typically sells for <strong style="color:var(--ink)">$185–$250</strong>, whereas a Pure Sine Wave 1500VA unit with 1,000W real capacity (CyberPower CP1500PFCLCD or GoldenMate LiFePO4 1500VA) runs <strong style="color:var(--ink)">$210–$320</strong>. Spending an extra $30–$55 removes transfer-dropout risk across future PC upgrades.
+    </p>
+    <p>
+      Check exact VA, Watt, transfer time, and street price comparisons across all 18 units in our <a href="/chart/#models" class="underline font-semibold" style="color:var(--accent)">18-Model UPS Specification Dataset</a>, or run your wattage through the <a href="/" class="underline font-semibold" style="color:var(--accent)">UPS Size Calculator</a>.
+    </p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">4. How to test your existing UPS safely</h2>
+    <p>
+      Never discover a waveform incompatibility during a real storm. Save all open work, put your desktop under realistic 40–60% load (not just idle), and pull the UPS wall plug for 10 seconds. If your PC shuts off instantly while the UPS continues running on battery with zero overload alarm, your PSU&apos;s Active-PFC circuit is rejecting the stepped sine wave — not running out of watts.
+    </p>
+  </section>
+
+  <section class="space-y-3" id="faq">
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'Will a simulated sine wave UPS damage my PC power supply?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'In short battery runtimes (5–15 minutes), simulated sine rarely causes immediate physical damage, but it can overheat PFC inductor coils slightly and frequently causes abrupt power-off shutdowns that risk OS and filesystem corruption.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Do I need a double-conversion Online (0 ms) UPS for a home gaming PC?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Usually no. A line-interactive Pure Sine Wave UPS with a 4–8 ms transfer time handles nearly all ATX 3.0/3.1 Active-PFC PSUs quietly and efficiently. Reserve 0 ms online UPS models (like the Eaton 9PX 1500RT) for dirty portable generator power or sensitive lab equipment.',
+            },
+          },
+        ],
+      }).replace(/</g, '\\u003c')}
+    />
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Frequently asked questions</h2>
+    <details open class="rounded-xl border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Will a simulated sine wave UPS damage my PC power supply?</summary>
+      <p class="mt-2">In short battery runtimes (5–15 minutes), simulated sine rarely causes immediate physical damage, but it can overheat PFC inductor coils slightly and frequently causes abrupt power-off shutdowns that risk OS and filesystem corruption.</p>
+    </details>
+    <details open class="rounded-xl border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Do I need a double-conversion Online (0 ms) UPS for a home gaming PC?</summary>
+      <p class="mt-2">Usually no. A line-interactive Pure Sine Wave UPS with a 4–8 ms transfer time handles nearly all ATX 3.0/3.1 Active-PFC PSUs quietly and efficiently. Reserve 0 ms online UPS models (like the Eaton 9PX 1500RT) for dirty portable generator power or sensitive lab equipment.</p>
+    </details>
+  </section>
+</GuideArticleLayout>

@@ -1,0 +1,841 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLandingGuide from '../components/ToolLandingGuide.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import PeukertRuntimeDiagram from '../components/PeukertRuntimeDiagram.astro';
+import SineWaveDiagram from '../components/SineWaveDiagram.astro';
+import EmbedWidgetSnippets from '../components/EmbedWidgetSnippets.astro';
+import { SITE } from '../config/site';
+import { buildHomeJsonLd } from '../lib/home-schema';
+import { matchModelsForUps } from '../lib/models-data';
+
+const homeJsonLd = buildHomeJsonLd();
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'UPS Size & Runtime Calculator', item: `${SITE.url}/` },
+  ],
+};
+const initialMatches = matchModelsForUps(1500, true);
+---
+
+<BaseLayout
+  title="UPS Size Calculator: VA, Watts & Runtime (Peukert)"
+  description="Calculate exact UPS VA capacity, real Watts with 25% headroom, Peukert battery runtime minutes, and Active-PFC Pure Sine Wave needs locally in your browser."
+  hreflangLinks={[
+    { lang: 'en', href: `${SITE.url}/` },
+    { lang: 'de', href: `${SITE.url}/de/` },
+    { lang: 'fr', href: `${SITE.url}/fr/` },
+    { lang: 'ja', href: `${SITE.url}/ja/` },
+    { lang: 'x-default', href: `${SITE.url}/` },
+  ]}
+  jsonLd={[...homeJsonLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 pt-6 sm:pt-8 pb-6 space-y-5" data-track-sec="ups-calculator">
+    <!-- Compact Command Header -->
+    <div class="flex flex-wrap items-end justify-between gap-3 border-b pb-4" style="border-color:var(--border)">
+      <div class="space-y-1 max-w-2xl">
+        <p class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color:var(--accent)">
+          25% Headroom · 0.85 Inverter Eff. · Peukert k=1.15
+        </p>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:var(--ink)">
+          UPS Battery Backup VA, Watts &amp; Runtime Calculator
+        </h1>
+      </div>
+      <!-- Mains Voltage Selector (120V / 230V / 100V) -->
+      <div class="inline-flex rounded-lg border p-0.5 font-mono text-xs font-semibold" style="background:var(--surface);border-color:var(--border)" role="group" aria-label="Mains voltage">
+        <button type="button" data-volt="120" class="rounded-md px-2.5 py-1.5 cursor-pointer" style="background:var(--accent-soft);color:var(--accent)">120V US</button>
+        <button type="button" data-volt="230" class="rounded-md px-2.5 py-1.5 cursor-pointer" style="color:var(--muted)">230V EU/UK</button>
+        <button type="button" data-volt="100" class="rounded-md px-2.5 py-1.5 cursor-pointer" style="color:var(--muted)">100V JP</button>
+      </div>
+    </div>
+
+    <!-- Primary Interactive Workbench -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left Control Deck (7 cols) -->
+      <div class="lg:col-span-7 ui-card p-4 sm:p-5 space-y-4">
+        <!-- Mode Switcher: Size New UPS vs Check My Existing UPS -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:var(--border)">
+          <div class="inline-flex rounded-lg border p-0.5 text-xs font-semibold" style="background:var(--surface-alt);border-color:var(--border)" role="tablist" aria-label="Calculator mode">
+            <button type="button" role="tab" aria-selected="true" id="mode-size" class="rounded-md px-3 py-1.5 cursor-pointer" style="background:var(--surface);color:var(--ink)">Size a New UPS</button>
+            <button type="button" role="tab" aria-selected="false" id="mode-check" class="rounded-md px-3 py-1.5 cursor-pointer" style="color:var(--muted)">Check My Existing UPS</button>
+          </div>
+          <span class="font-mono text-[11px]" style="color:var(--status)">● Live URL Sync</span>
+        </div>
+
+        <!-- Reverse Mode Inputs (visible only in Check My Existing UPS mode) -->
+        <div id="ups-existing-row" class="hidden rounded-lg border p-3.5 space-y-3" style="background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 45%, transparent)">
+          <div class="text-xs font-bold" style="color:var(--accent)">Your Existing UPS Nameplate Ratings</div>
+          <div class="grid grid-cols-3 gap-2.5 text-xs">
+            <label class="block space-y-1">
+              <span class="font-semibold" style="color:var(--ink)">VA Rating</span>
+              <input id="ups-ex-va" name="existing_va" type="number" min="300" max="5000" step="50" value="1000" class="w-full rounded-lg border px-2.5 py-1.5 font-mono text-sm font-bold tabular-nums" style="background:var(--surface);border-color:var(--border);color:var(--ink)" />
+            </label>
+            <label class="block space-y-1">
+              <span class="font-semibold" style="color:var(--ink)">Max Watts</span>
+              <input id="ups-ex-watts" name="existing_watts" type="number" min="150" max="4000" step="10" value="600" class="w-full rounded-lg border px-2.5 py-1.5 font-mono text-sm font-bold tabular-nums" style="background:var(--surface);border-color:var(--border);color:var(--ink)" />
+            </label>
+            <label class="block space-y-1">
+              <span class="font-semibold" style="color:var(--ink)">Battery (Wh)</span>
+              <input id="ups-ex-wh" name="existing_wh" type="number" min="40" max="2000" step="12" value="144" class="w-full rounded-lg border px-2.5 py-1.5 font-mono text-sm font-bold tabular-nums" style="background:var(--surface);border-color:var(--border);color:var(--ink)" />
+            </label>
+          </div>
+          <p class="text-[11px]" style="color:var(--body)">
+            Typical packs: 600VA = 84 Wh (1×12V 7Ah), 1000VA = 108–144 Wh, 1500VA = 216 Wh (2×12V 9Ah). Check our <a href="/chart/#models" class="underline font-semibold" style="color:var(--accent)">18-model table</a> if unsure.
+          </p>
+        </div>
+
+        <!-- Quick Load Presets -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span style="color:var(--muted)">Quick equipment presets</span>
+            <span class="font-mono text-[11px]" style="color:var(--muted)">Click to populate</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button type="button" data-preset="router" class="rounded-lg border px-2.5 py-1 font-medium cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">Fiber ONT + Router (45W)</button>
+            <button type="button" data-preset="nas" class="rounded-lg border px-2.5 py-1 font-medium cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">4-Bay NAS + Switch (110W)</button>
+            <button type="button" data-preset="office" class="rounded-lg border px-2.5 py-1 font-medium cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">Workstation + Dual LCD (300W)</button>
+            <button type="button" data-preset="gaming" class="rounded-lg border px-2.5 py-1 font-medium cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">RTX Gaming Rig + OLED (650W)</button>
+            <button type="button" data-preset="homelab" class="rounded-lg border px-2.5 py-1 font-medium cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">Homelab Rack (1,100W)</button>
+          </div>
+        </div>
+
+        <!-- Total Continuous Load (Watts) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-3">
+            <label for="ups-watts" class="text-xs font-semibold" style="color:var(--ink)">
+              Total Connected Load (Watts)
+            </label>
+            <div class="flex items-center gap-1.5">
+              <input
+                id="ups-watts"
+                name="load_watts"
+                type="number"
+                min="10"
+                max="3500"
+                step="10"
+                value="300"
+                class="w-28 rounded-lg border px-2.5 py-1 text-right font-mono text-sm font-bold tabular-nums"
+                style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)"
+              />
+              <span class="font-mono text-xs" style="color:var(--muted)">W</span>
+            </div>
+          </div>
+          <input id="ups-watts-range" type="range" min="20" max="1800" step="10" value="300" class="w-full accent-amber-500 cursor-pointer" aria-label="Load wattage slider" />
+          <div class="flex justify-between font-mono text-[10px]" style="color:var(--muted)">
+            <span>20 W (Router)</span>
+            <span>650 W (Gaming PC)</span>
+            <span>1,800 W (Rack)</span>
+          </div>
+        </div>
+
+        <!-- Waveform / Power Supply Type -->
+        <div class="space-y-2">
+          <span class="block text-xs font-semibold" style="color:var(--ink)">Equipment Power Supply Type (Waveform)</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs" id="ups-wave-group">
+            <button type="button" data-wave="active_pfc" class="rounded-lg border p-2.5 text-left cursor-pointer spring-press" style="background:var(--accent-soft);border-color:var(--accent)">
+              <div class="font-bold" style="color:var(--accent)">Active-PFC PC</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--muted)">80+ Gold/Mac/Gaming</div>
+            </button>
+            <button type="button" data-wave="nas_server" class="rounded-lg border p-2.5 text-left cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border)">
+              <div class="font-bold" style="color:var(--ink)">NAS / Server</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--muted)">Synology / TrueNAS</div>
+            </button>
+            <button type="button" data-wave="pure_sine" class="rounded-lg border p-2.5 text-left cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border)">
+              <div class="font-bold" style="color:var(--ink)">Audio / Medical</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--muted)">Strict Pure Sine</div>
+            </button>
+            <button type="button" data-wave="simulated_ok" class="rounded-lg border p-2.5 text-left cursor-pointer spring-press" style="background:var(--surface-alt);border-color:var(--border)">
+              <div class="font-bold" style="color:var(--ink)">Basic DC Gear</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--muted)">Router / Modem / LCD</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Target Runtime & Power Factor -->
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">Target Runtime (Minutes)</span>
+            <input id="ups-mins" name="target_minutes" type="number" min="2" max="180" step="1" value="15" class="w-full rounded-lg border px-2.5 py-2 font-mono text-sm font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-semibold" style="color:var(--ink)">Load Power Factor (PF)</span>
+            <select id="ups-pf" name="power_factor" class="w-full rounded-lg border px-2.5 py-2 font-mono text-sm font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="0.6">0.60 — Consumer Standby</option>
+              <option value="0.7" selected>0.70 — Mixed PC / Monitor (Safe)</option>
+              <option value="0.8">0.80 — Active-PFC Workstation</option>
+              <option value="0.9">0.90 — Enterprise Server / Online</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Right Live Telemetry Output (5 cols) -->
+      <div id="ups-result-panel" class="lg:col-span-5 ui-card p-5 space-y-4 scroll-mt-20" style="background:var(--surface-alt)">
+        <div class="flex items-center justify-between border-b pb-3" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">Recommended UPS Spec</span>
+          <span id="out-wave-badge" class="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold" style="background:var(--status-soft);color:var(--status)">Pure Sine Required</span>
+        </div>
+
+        <!-- Reverse Mode Verdict Banner -->
+        <div id="out-existing-box" class="hidden rounded-lg border p-3 text-xs space-y-1" style="background:var(--surface);border-color:var(--accent)">
+          <div id="out-existing-title" class="font-bold" style="color:var(--ink)">Checking your existing UPS...</div>
+          <p id="out-existing-detail" class="leading-relaxed" style="color:var(--muted)"></p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-baseline gap-2.5">
+            <span id="out-va-tier" class="font-display text-4xl sm:text-5xl font-bold tabular-nums" style="color:var(--ink)">1500</span>
+            <span class="text-base font-mono font-bold" style="color:var(--accent)">VA Tier</span>
+          </div>
+          <p id="out-tier-label" class="text-xs font-medium" style="color:var(--body)">Gaming Rig / Home Lab Standard (1500 VA · 900W typical)</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">Min VA / Watts (+25%)</div>
+            <div id="out-min-vaw" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">536 VA · 375 W</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">Peukert Runtime (SLA)</div>
+            <div id="out-runtime" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--status)">~21.8 min</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">Battery Pack Needed</div>
+            <div id="out-wh" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">157 Wh (216 Wh std)</div>
+          </div>
+          <div class="rounded-lg border p-2.5" style="background:var(--surface);border-color:var(--border)">
+            <div class="text-[11px]" style="color:var(--muted)">3-Yr SLA Battery Cost</div>
+            <div id="out-sla-cost" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">~$68 / 3 yrs</div>
+          </div>
+        </div>
+
+        <!-- Engineering Status / Warning Box -->
+        <div id="out-status-box" class="rounded-lg border p-3 text-xs space-y-1" style="background:var(--surface);border-color:var(--border)">
+          <div id="out-status-title" class="font-bold" style="color:var(--status)">Line Draw: 3.6 A @ 120V (Standard 15A Outlet)</div>
+          <p id="out-status-note" class="leading-relaxed" style="color:var(--muted)">Pure Sine Wave output strongly advised: modern Active-PFC PC power supplies, Macs, and NAS bricks can trip off instantaneously when switched onto stepped/simulated sine waves.</p>
+        </div>
+
+        <!-- Action Row: Copy Spec, Share Link, Save 1200x630 PNG Card -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" id="btn-copy-spec" class="ui-btn-primary px-2.5 py-2 text-xs font-bold cursor-pointer">Copy Spec</button>
+          <button type="button" id="btn-copy-link" class="rounded-lg border px-2.5 py-2 text-xs font-semibold cursor-pointer spring-press" style="background:var(--surface);border-color:var(--border);color:var(--ink)">Share Link</button>
+          <button type="button" id="btn-dl-png" class="rounded-lg border px-2.5 py-2 text-xs font-semibold cursor-pointer spring-press" style="background:var(--surface);border-color:var(--border);color:var(--ink)">Save PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1-Line Honest Data Handling Notice -->
+    <p class="text-xs text-center" style="color:var(--muted)">
+      Runs 100% locally in your browser — equipment wattages stay on your device and are never uploaded or used for AI training.{' '}
+      <a href="/data-handling/" class="underline font-semibold" style="color:var(--accent)">How We Handle Your Data</a>
+    </p>
+
+    <!-- Dynamic Tier-Matched Hardware Shortlist -->
+    <div id="ups-model-shortlist" class="ui-card p-5 space-y-3.5 embed-hide" data-track-sec="tier-matched-models">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b pb-3" style="border-color:var(--border)">
+        <div class="space-y-0.5">
+          <p class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--accent)">Spec-Matched Hardware Shortlist</p>
+          <h2 id="match-heading" class="font-display text-base sm:text-lg font-bold" style="color:var(--ink)">{initialMatches.tierHeading}</h2>
+          <p id="match-reason" class="text-xs" style="color:var(--muted)">{initialMatches.tierReason}</p>
+        </div>
+        <a href="/chart/#models" class="rounded-lg border px-3 py-1.5 text-xs font-semibold shrink-0" style="background:var(--surface-alt);border-color:var(--border);color:var(--accent)">
+          Compare All 18 Models →
+        </a>
+      </div>
+
+      <div id="match-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        {initialMatches.models.map((m) => (
+          <div class="rounded-xl border p-3.5 flex flex-col justify-between gap-2.5" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-sm leading-snug" style="color:var(--ink)">{m.brand} {m.model}</div>
+                <span class="shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold" style="background:var(--accent-soft);color:var(--accent)">
+                  {m.va} VA
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 font-mono text-[10px]" style="color:var(--muted)">
+                <span>{m.watts} W</span>
+                <span>·</span>
+                <span>{m.batteryWh} Wh ({m.chemistry})</span>
+                <span>·</span>
+                <span style={m.waveform === 'Pure Sine' ? 'color:var(--status)' : ''}>{m.waveform}</span>
+                <span>·</span>
+                <span>{m.transferMs}</span>
+              </div>
+              <p class="leading-relaxed" style="color:var(--body)">{m.bestFor}.</p>
+              <p class="text-[11px] leading-relaxed" style="color:var(--muted)">
+                <strong style="color:var(--ink)">Trade-off:</strong> {m.honestTradeoff}
+              </p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t text-[11px]" style="border-color:var(--border)">
+              <span class="font-mono font-semibold" style="color:var(--ink)">{m.typicalPriceUsd}</span>
+              <div class="flex items-center gap-3">
+                <a href="/chart/#models" class="hover:underline" style="color:var(--muted)">Specs</a>
+                <a
+                  href={`/api/go?p=${m.id}`}
+                  target="_blank"
+                  rel="sponsored nofollow noopener"
+                  class="font-semibold underline"
+                  style="color:var(--accent)"
+                >
+                  Check Price →
+                </a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <p class="text-[11px]" style="color:var(--muted)">
+        Editorial firewall: hardware matches are filtered deterministically by VA tier and Pure Sine Wave requirements from published manufacturer datasheets — zero paid placement. See <a href="/editorial-policy/" class="underline" style="color:var(--accent)">Editorial Policy</a>.
+      </p>
+    </div>
+
+    <MicroFeedbackBar />
+
+    <!-- Two Crisp Inline SVG Engineering Diagrams -->
+    <div class="grid grid-cols-1 gap-5 pt-2 embed-hide">
+      <PeukertRuntimeDiagram />
+      <SineWaveDiagram />
+    </div>
+
+    <!-- Quick Reference Snapshot Table -->
+    <div class="pt-2 space-y-2 embed-hide">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Quick UPS Sizing Reference (25% Headroom · 120V/230V)</h2>
+      <div class="overflow-x-auto rounded-xl border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Connected Load</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Typical Equipment</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Recommended VA Tier</th>
+              <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">Est. SLA Runtime</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono text-xs">
+            <tr class="border-b" style="border-color:var(--border)"><td class="px-4 py-2">50 – 100 W</td><td class="px-4 py-2 font-sans">Fiber ONT + Wi-Fi router + 2-bay NAS</td><td class="px-4 py-2">600 – 850 VA</td><td class="px-4 py-2">34 – 55 min</td></tr>
+            <tr class="border-b" style="border-color:var(--border)"><td class="px-4 py-2">150 – 300 W</td><td class="px-4 py-2 font-sans">Desktop workstation + monitors or 4-bay NAS</td><td class="px-4 py-2">1000 – 1500 VA (Pure Sine)</td><td class="px-4 py-2">14 – 22 min</td></tr>
+            <tr class="border-b" style="border-color:var(--border)"><td class="px-4 py-2">400 – 700 W</td><td class="px-4 py-2 font-sans">RTX gaming PC + OLED display (Active-PFC)</td><td class="px-4 py-2">1500 VA (900–1000W Pure Sine)</td><td class="px-4 py-2">8 – 15 min</td></tr>
+            <tr><td class="px-4 py-2">900 – 1,400 W</td><td class="px-4 py-2 font-sans">Homelab server rack + PoE switch + SAN</td><td class="px-4 py-2">2200 – 3000 VA (20A check)</td><td class="px-4 py-2">11 – 16 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Embeddable Widget Snippet -->
+    <div class="pt-1 embed-hide">
+      <EmbedWidgetSnippets
+        embedPath="/"
+        height={660}
+        label="Embed this UPS VA & Runtime Calculator on your site"
+      />
+    </div>
+  </section>
+
+  <!-- 9-Block Knit E-E-A-T Tool Landing Guide -->
+  <div class="embed-hide">
+    <ToolLandingGuide
+      toolName="UPSSizer VA, Watts & Runtime Calculator"
+      lastTested="2026-12-23"
+      answerSummary="To size a UPS battery backup reliably, measure your actual continuous wall draw in Watts, divide by your load power factor (0.70 safe default for mixed desks, 0.85–0.95 for Active-PFC servers), and multiply by 1.25 for 25% surge and battery-aging headroom. Most Active-PFC gaming PCs and NAS stacks require a 1000–1500 VA Pure Sine Wave UPS."
+      steps={[
+        { title: 'Choose Size a New UPS or Check My Existing UPS', detail: 'Use Size a New UPS to pick the right VA tier and battery Wh, or switch to Check My Existing UPS to verify whether an older 600VA–1500VA unit will trip under your current gear.' },
+        { title: 'Enter measured wall Watts (not PSU nameplate)', detail: 'A PC with an 850W PSU typically draws 350–550W while gaming and 90W at idle. Measure real draw with a Kill A Watt meter or sum component loads rather than sizing off the PSU label alone.' },
+        { title: 'Select Active-PFC waveform sensitivity and target minutes', detail: 'Modern 80+ Gold/Platinum PSUs, Mac Studio/Mac Pro units, and Synology/TrueNAS boxes should select Pure Sine Wave. Set target runtime to 10–15 minutes for graceful shutdown or 30–60 minutes for router uptime.' },
+        { title: 'Review Peukert runtime, 3-year SLA cost, or export PNG', detail: 'Inspect the Peukert-adjusted SLA runtime and 3-year replacement battery cost. Copy the spec, share the live URL, or save a 1200×630 PNG spec card.' },
+      ]}
+      workedExample={{
+        scenario: 'Creator workstation drawing 300 W continuously (Active-PFC 750W PSU + 27" monitor + 4-bay NAS), target 15 minutes of ride-through on a 120V US circuit at PF 0.70.',
+        inputs: [
+          { label: 'Continuous Load', value: '300 W (Active-PFC)' },
+          { label: 'Load Power Factor', value: '0.70 (mixed desk baseline)' },
+          { label: 'Target Runtime', value: '15 minutes' },
+          { label: 'Mains Voltage', value: '120 V AC (US 15A circuit)' },
+        ],
+        outputs: [
+          { label: 'Min Watts / VA (+25%)', value: '375 W / 536 VA' },
+          { label: 'Required Battery Energy', value: '157 Wh (Peukert k=1.15)' },
+          { label: 'Recommended UPS Tier', value: '1500 VA Pure Sine (216 Wh)' },
+          { label: 'Est. SLA Runtime / 3-Yr Cost', value: '~21.8 min · ~$68 SLA swap' },
+        ],
+        note: 'Why 1500 VA instead of 1000 VA? Although a 1000VA/600W unit clears the 375W inverter requirement, its 108–144 Wh battery delivers only ~10–13.6 minutes at 300W under Peukert losses. Stepping up to a 1500VA (216 Wh) Pure Sine unit achieves ~21.8 minutes with fresh batteries and still clears 15 minutes in year 3.',
+      }}
+      methodology={{
+        summary: 'UPSSizer calculates apparent power (VA = Watts / PF), applies a mandatory 1.25× engineering headroom buffer for capacitor inrush and aging, models DC bus draw across an 85% DC-to-AC inverter efficiency stage, and computes nonlinear discharge duration using Peukert’s law (exponent k = 1.15 for VRLA/SLA, k = 1.05 for LiFePO4, referenced to a 20-hour C20 discharge rate).',
+        formula: 'Min_Watts = ceil(Load_W × 1.25)\nMin_VA = ceil((Load_W / PF) × 1.25)\nDC_Watts = Load_W / 0.85\nRuntime_Hours = 20 × (Battery_Wh / (DC_Watts × 20))^1.15',
+        sources: [
+          { label: 'APC by Schneider Electric — Understanding VA, Watts, and Power Factor (White Paper #15)', url: 'https://www.apc.com/us/en/faqs/FA157448/' },
+          { label: 'Eaton — Peukert Exponent & VRLA Battery Runtime Sizing Fundamentals', url: 'https://www.eaton.com/us/en-us/products/backup-power-ups-surge-it-power-distribution/backup-power-ups.html' },
+        ],
+      }}
+      limitations={[
+        'Never plug laser printers, space heaters, hair dryers, or high-inrush refrigerator compressors into a consumer UPS battery outlet; thermal fuser spikes (1,200–1,800W) trip UPS overload breakers instantly.',
+        'Peukert runtime estimates assume healthy batteries at 77°F (25°C). Sealed lead-acid (SLA) packs that are 3+ years old or housed in a warm 90°F+ closet often deliver 30–50% less runtime than day-one curves.',
+        'At 120V in North America, a standard 15A wall receptacle (NEMA 5-15R) is limited to 1,440W continuous (NEC 80% rule). Any 2200VA or 3000VA UPS typically requires a dedicated 20A (NEMA 5-20P) or 30A (L5-30P) branch circuit.',
+        'Desktop UPS towers are built for 5–30 minutes of ride-through and automated shutdown, not multi-hour whole-house outage backup; for multi-hour runtime, use an Extended Battery Module (EBM) or LiFePO4 power station with <10 ms UPS pass-through.',
+      ]}
+      concept={{
+        heading: 'Two common UPS mistakes: sizing from PSU labels and ignoring Active-PFC',
+        paragraphs: [
+          'First, a 1000W PC power supply label states the maximum DC output the PSU can supply, not what it pulls from the wall. Buying a 3000VA rack UPS for a gaming PC that actually draws 480W under load wastes hundreds of dollars and may require rewiring a 20A circuit. Always base UPS sizing on real AC wall wattage (plus 25% headroom) rather than the PSU sticker.',
+          'Second, many mid-range 1000VA–1500VA budget UPS towers output a stepped ("simulated") sine wave on battery. When mains power drops, the 4–10 ms transfer gap combined with zero-volt dead time can cause modern Active-PFC power supplies (80+ Bronze/Gold/Platinum PCs, Apple Mac Studio, Synology/TrueNAS units) to shut down instantly as if no UPS were connected at all.',
+        ],
+      }}
+      behindTheScenes="Every calculation on UPSSizer is verified before build against a 14-case automated regression suite covering VA/Watts headroom, Peukert k=1.15 vs. k=1.05 discharge curves, 120V/230V/100V Amps, reverse overload detection, NAS HDD spin-up surges, and 18-model datasheet matching."
+      faqs={[
+        {
+          question: 'What size UPS do I need for a 500W gaming PC and monitor?',
+          answer: 'A 500W actual wall load needs at least 625W and ~893 VA with 25% headroom (at 0.70 PF). Choose a 1500VA Pure Sine Wave UPS rated for 900W–1000W (such as a CyberPower CP1500PFCLCD, APC BR1500MS2, or GoldenMate LiFePO4 1500VA), which delivers roughly 11–12 minutes of SLA runtime or 16–20 minutes on LiFePO4.',
+        },
+        {
+          question: 'Why does a 1500VA UPS only give 900W or 1000W instead of 1500W?',
+          answer: 'Volt-Amps (VA) measure apparent power while Watts measure real power consumed by components. Most consumer line-interactive 1500VA UPS inverters are built with a 0.60 to 0.67 output power factor (900W–1000W real limit), whereas commercial 0.9 PF units like the Eaton 9PX 1500RT or Vertiv PSI5 1500VA deliver 1,350W from the same 1500VA rating.',
+        },
+        {
+          question: 'How long will a 1500VA UPS run a Wi-Fi router and fiber ONT?',
+          answer: 'A fiber ONT plus Wi-Fi router typically draws 20–35 Watts. On a standard 1500VA UPS with a 216 Wh SLA pack, Peukert physics at light load delivers roughly 3.5 to 5.5 hours of internet uptime (minus ~10–15W of UPS internal inverter overhead).',
+        },
+        {
+          question: 'Should I buy an SLA lead-acid UPS or a LiFePO4 UPS in 2026?',
+          answer: 'Standard VRLA/SLA UPS units cost less upfront ($75–$250) and have broad USB-HID/NUT Linux support, but require $30–$70 replacement batteries every 3–4 years. LiFePO4 UPS units ($180–$320) cost slightly more initially yet last 8–10 years (3,000+ cycles) and suffer far less Peukert runtime drop under heavy loads.',
+        },
+      ]}
+    />
+
+    <TopicClusterLinks
+      heading="Related UPS calculators & backup power guides"
+      relatedTools={[
+        { title: 'UPS VA/Watts Size Chart & 18-Model Spec Table (CSV/JSON)', href: '/chart/', desc: 'Load-to-VA sizing matrix, Power Factor lookup table, and 18 SLA/LiFePO4 specs.' },
+        { title: 'UPS Battery Runtime Calculator (Wh / Ah → Minutes)', href: '/ups-runtime-calculator/', desc: 'Calculate exact Peukert SLA vs. LiFePO4 runtime from battery Wh or 12V/24V Ah.' },
+        { title: 'VA to Watts & Amps Converter (PF 0.60–0.95)', href: '/va-to-watts-converter/', desc: 'Convert Volt-Amps, real Watts, and 100V/120V/230V circuit current instantaneously.' },
+        { title: 'NAS & Home Lab UPS Calculator (2–8 Bay + NUT)', href: '/nas-ups-calculator/', desc: 'Model HDD spin-up surges, Fiber ONT + router draw, and safe RAID shutdown margins.' },
+      ]}
+      relatedGuides={[
+        { title: 'Pure Sine Wave vs. Simulated Sine Wave UPS (Active-PFC Guide)', href: '/guides/pure-sine-wave-vs-simulated-sine-ups/', desc: 'Why stepped-sine dead time trips 80+ Gold PSUs and when budget units are still safe.' },
+        { title: 'UPS Battery Lifespan: 3-Year SLA Costs vs. LiFePO4 TCO', href: '/guides/ups-battery-replacement-lifespan/', desc: 'Exact 10-year replacement math, heat aging rules, and battery test checklists.' },
+        { title: 'All UPSSizer Engineering Guides', href: '/guides/', desc: 'Browse backup power checklists, waveform comparisons, and sizing walkthroughs.' },
+      ]}
+    />
+  </div>
+
+  <!-- Mobile Sticky Live Result Bar (zero horizontal overflow on 390x844) -->
+  <div
+    id="ups-mobile-bar"
+    class="md:hidden embed-hide fixed bottom-0 inset-x-0 z-40 border-t px-4 py-2.5 shadow-2xl backdrop-blur-md"
+    style="background:color-mix(in srgb, var(--surface) 95%, transparent);border-color:var(--border)"
+  >
+    <div class="mx-auto max-w-lg flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-baseline gap-2">
+          <span id="mob-out-va" class="font-display text-lg font-bold tabular-nums" style="color:var(--ink)">1500 VA</span>
+          <span id="mob-out-rt" class="font-mono text-xs font-bold tabular-nums" style="color:var(--status)">~21.8 min</span>
+        </div>
+        <div id="mob-out-meta" class="text-[11px] truncate" style="color:var(--muted)">Min 375W / 536VA · Pure Sine</div>
+      </div>
+      <a href="#ups-result-panel" class="ui-btn-primary shrink-0 px-3 py-1.5 text-xs font-bold">
+        Specs ↓
+      </a>
+    </div>
+  </div>
+
+  <script>
+    import {
+      calculateUpsSize,
+      evaluateExistingUps,
+      type WaveformNeed,
+      type UpsSizeResult,
+    } from '../lib/sizing-engine';
+    import { matchModelsForUps } from '../lib/models-data';
+    import { safeCopyText } from '../lib/tool-ux';
+
+    let calcMode: 'size' | 'check' = 'size';
+    let waveformNeed: WaveformNeed = 'active_pfc';
+    let voltageV = 120;
+
+    const wattsInput = document.getElementById('ups-watts') as HTMLInputElement | null;
+    const wattsRange = document.getElementById('ups-watts-range') as HTMLInputElement | null;
+    const minsInput = document.getElementById('ups-mins') as HTMLInputElement | null;
+    const pfSelect = document.getElementById('ups-pf') as HTMLSelectElement | null;
+
+    const exVaInput = document.getElementById('ups-ex-va') as HTMLInputElement | null;
+    const exWattsInput = document.getElementById('ups-ex-watts') as HTMLInputElement | null;
+    const exWhInput = document.getElementById('ups-ex-wh') as HTMLInputElement | null;
+    const existingRow = document.getElementById('ups-existing-row');
+    const existingBox = document.getElementById('out-existing-box');
+
+    const btnModeSize = document.getElementById('mode-size');
+    const btnModeCheck = document.getElementById('mode-check');
+    const copyBtn = document.getElementById('btn-copy-spec');
+    const shareLinkBtn = document.getElementById('btn-copy-link');
+    const pngBtn = document.getElementById('btn-dl-png');
+
+    let latestSummary = '';
+    let latestResult: UpsSizeResult | null = null;
+    let isBootstrapping = true;
+
+    function escHtml(s: string): string {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function setCalcMode(next: 'size' | 'check') {
+      calcMode = next;
+      if (btnModeSize && btnModeCheck) {
+        btnModeSize.style.background = next === 'size' ? 'var(--surface)' : 'transparent';
+        btnModeSize.style.color = next === 'size' ? 'var(--ink)' : 'var(--muted)';
+        btnModeSize.setAttribute('aria-selected', next === 'size' ? 'true' : 'false');
+        btnModeCheck.style.background = next === 'check' ? 'var(--surface)' : 'transparent';
+        btnModeCheck.style.color = next === 'check' ? 'var(--ink)' : 'var(--muted)';
+        btnModeCheck.setAttribute('aria-selected', next === 'check' ? 'true' : 'false');
+      }
+      existingRow?.classList.toggle('hidden', next !== 'check');
+      existingBox?.classList.toggle('hidden', next !== 'check');
+      recompute();
+    }
+
+    function setVoltage(v: number) {
+      voltageV = v;
+      document.querySelectorAll<HTMLButtonElement>('[data-volt]').forEach((btn) => {
+        const active = Number(btn.dataset.volt) === v;
+        btn.style.background = active ? 'var(--accent-soft)' : 'transparent';
+        btn.style.color = active ? 'var(--accent)' : 'var(--muted)';
+      });
+      recompute();
+    }
+
+    function setWaveform(val: WaveformNeed) {
+      waveformNeed = val;
+      document.querySelectorAll<HTMLButtonElement>('#ups-wave-group [data-wave]').forEach((btn) => {
+        const isOn = btn.dataset.wave === val;
+        btn.style.background = isOn ? 'var(--accent-soft)' : 'var(--surface-alt)';
+        btn.style.borderColor = isOn ? 'var(--accent)' : 'var(--border)';
+        const titleEl = btn.querySelector('div');
+        if (titleEl) (titleEl as HTMLElement).style.color = isOn ? 'var(--accent)' : 'var(--ink)';
+      });
+      recompute();
+    }
+
+    function syncUrl() {
+      if (isBootstrapping || !wattsInput || !minsInput || !pfSelect) return;
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('w', wattsInput.value);
+        u.searchParams.set('min', minsInput.value);
+        u.searchParams.set('pf', pfSelect.value);
+        u.searchParams.set('wave', waveformNeed);
+        u.searchParams.set('v', String(voltageV));
+        if (calcMode === 'check' && exVaInput && exWattsInput && exWhInput) {
+          u.searchParams.set('mode', 'check');
+          u.searchParams.set('exva', exVaInput.value);
+          u.searchParams.set('exw', exWattsInput.value);
+          u.searchParams.set('exwh', exWhInput.value);
+        } else {
+          u.searchParams.delete('mode');
+          u.searchParams.delete('exva');
+          u.searchParams.delete('exw');
+          u.searchParams.delete('exwh');
+        }
+        window.history.replaceState(null, '', u.pathname + '?' + u.searchParams.toString() + u.hash);
+      } catch {}
+    }
+
+    function renderMatchedModels(res: UpsSizeResult) {
+      const m = matchModelsForUps(res.recommendedVaTier, res.pureSineRequired);
+      const headEl = document.getElementById('match-heading');
+      const reasonEl = document.getElementById('match-reason');
+      const cardsEl = document.getElementById('match-cards');
+      if (headEl) headEl.textContent = m.tierHeading;
+      if (reasonEl) reasonEl.textContent = m.tierReason;
+      if (!cardsEl) return;
+
+      cardsEl.innerHTML = m.models
+        .map((item) => {
+          const goHref = '/api/go?p=' + encodeURIComponent(item.id.toLowerCase());
+          const waveColor = item.waveform === 'Pure Sine' ? 'color:var(--status)' : '';
+          return `
+        <div class="rounded-xl border p-3.5 flex flex-col justify-between gap-2.5" style="background:var(--surface-alt);border-color:var(--border)">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-bold text-sm leading-snug" style="color:var(--ink)">${escHtml(item.brand)} ${escHtml(item.model)}</div>
+              <span class="shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold" style="background:var(--accent-soft);color:var(--accent)">${item.va} VA</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 font-mono text-[10px]" style="color:var(--muted)">
+              <span>${item.watts} W</span><span>·</span>
+              <span>${item.batteryWh} Wh (${escHtml(item.chemistry)})</span><span>·</span>
+              <span style="${waveColor}">${escHtml(item.waveform)}</span><span>·</span>
+              <span>${escHtml(item.transferMs)}</span>
+            </div>
+            <p class="leading-relaxed" style="color:var(--body)">${escHtml(item.bestFor)}.</p>
+            <p class="text-[11px] leading-relaxed" style="color:var(--muted)"><strong style="color:var(--ink)">Trade-off:</strong> ${escHtml(item.honestTradeoff)}</p>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t text-[11px]" style="border-color:var(--border)">
+            <span class="font-mono font-semibold" style="color:var(--ink)">${escHtml(item.typicalPriceUsd)}</span>
+            <div class="flex items-center gap-3">
+              <a href="/chart/#models" class="hover:underline" style="color:var(--muted)">Specs</a>
+              <a href="${goHref}" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Check Price →</a>
+            </div>
+          </div>
+        </div>`;
+        })
+        .join('');
+    }
+
+    function recompute() {
+      if (!wattsInput || !minsInput || !pfSelect) return;
+      const loadWatts = Number(wattsInput.value) || 300;
+      const targetMinutes = Number(minsInput.value) || 15;
+      const powerFactor = Number(pfSelect.value) || 0.7;
+
+      const res = calculateUpsSize({
+        loadWatts,
+        powerFactor,
+        targetMinutes,
+        waveformNeed,
+        voltageV,
+      });
+      latestResult = res;
+
+      const setTxt = (id: string, v: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = v;
+      };
+
+      setTxt('out-va-tier', String(res.recommendedVaTier));
+      setTxt('out-tier-label', `${res.recommendedTierLabel} · ${res.tierTypicalWatts}W typical`);
+      setTxt('out-min-vaw', `${res.minVa} VA · ${res.minWatts} W`);
+      setTxt('out-runtime', `~${res.estimatedRuntimeMin} min`);
+      setTxt('out-wh', `${res.requiredBatteryWh} Wh (${res.tierBatteryWh} Wh std)`);
+      setTxt('out-sla-cost', `~$${res.leadAcidReplacementCost3Yr} / 3 yrs`);
+
+      setTxt('mob-out-va', `${res.recommendedVaTier} VA`);
+      setTxt('mob-out-rt', `~${res.estimatedRuntimeMin} min`);
+      setTxt(
+        'mob-out-meta',
+        `Min ${res.minWatts}W / ${res.minVa}VA · ${res.pureSineRequired ? 'Pure Sine' : 'Sim Sine OK'}`
+      );
+
+      const waveBadge = document.getElementById('out-wave-badge');
+      if (waveBadge) {
+        waveBadge.textContent = res.pureSineRequired ? 'Pure Sine Required' : 'Simulated Sine OK';
+        waveBadge.style.background = res.pureSineRequired ? 'var(--status-soft)' : 'var(--accent-soft)';
+        waveBadge.style.color = res.pureSineRequired ? 'var(--status)' : 'var(--accent)';
+      }
+
+      const statusBox = document.getElementById('out-status-box');
+      const statusTitle = document.getElementById('out-status-title');
+      const statusNote = document.getElementById('out-status-note');
+      if (statusBox && statusTitle && statusNote) {
+        statusNote.textContent = res.statusNote;
+        if (res.externalBatteryNeeded || res.exceedsSingle15ACircuit) {
+          statusBox.style.background = 'var(--warn-bg)';
+          statusBox.style.borderColor = 'var(--warn-border)';
+          statusTitle.style.color = 'var(--warn-ink)';
+          statusTitle.textContent = res.exceedsSingle15ACircuit
+            ? `Circuit Alert: ${res.ampsAtVoltage} A @ ${res.voltageV}V (Check 20A Receptacle)`
+            : `Extended Runtime Alert: Needs ${res.requiredBatteryWh} Wh (External Pack / LiFePO4)`;
+        } else {
+          statusBox.style.background = 'var(--surface)';
+          statusBox.style.borderColor = 'var(--border)';
+          statusTitle.style.color = 'var(--status)';
+          statusTitle.textContent = `Line Draw: ${res.ampsAtVoltage} A @ ${res.voltageV}V (${res.voltageV <= 125 ? 'Standard 15A Outlet' : 'Standard Wall Circuit'})`;
+        }
+      }
+
+      if (calcMode === 'check' && exVaInput && exWattsInput && exWhInput && existingBox) {
+        const ev = evaluateExistingUps(
+          Number(exVaInput.value) || 1000,
+          Number(exWattsInput.value) || 600,
+          Number(exWhInput.value) || 144,
+          loadWatts,
+          res.pureSineRequired
+        );
+        const tEl = document.getElementById('out-existing-title');
+        const dEl = document.getElementById('out-existing-detail');
+        if (tEl) tEl.textContent = ev.verdictTitle;
+        if (dEl) dEl.textContent = ev.verdictDetail;
+        if (ev.status === 'overloaded') {
+          existingBox.style.background = 'var(--danger-bg)';
+          existingBox.style.borderColor = 'var(--danger-border)';
+          if (tEl) tEl.style.color = 'var(--danger-ink)';
+        } else if (ev.status === 'marginal') {
+          existingBox.style.background = 'var(--warn-bg)';
+          existingBox.style.borderColor = 'var(--warn-border)';
+          if (tEl) tEl.style.color = 'var(--warn-ink)';
+        } else {
+          existingBox.style.background = 'var(--status-soft)';
+          existingBox.style.borderColor = 'var(--status)';
+          if (tEl) tEl.style.color = 'var(--status)';
+        }
+      }
+
+      renderMatchedModels(res);
+      latestSummary = `UPSSizer Spec — Load: ${res.loadWatts}W @ PF ${res.powerFactor} (${res.voltageV}V), Target: ${res.targetMinutes} min => Min ${res.minWatts}W / ${res.minVa}VA (+25% headroom), Recommended: ${res.recommendedVaTier} VA (${res.pureSineRequired ? 'Pure Sine Wave' : 'Simulated Sine OK'}), Est. SLA Runtime: ~${res.estimatedRuntimeMin} min (${res.tierBatteryWh} Wh std pack, ~$${res.leadAcidReplacementCost3Yr}/3-yr SLA swap).`;
+      syncUrl();
+    }
+
+    function downloadPngSpecCard() {
+      if (!latestResult) return;
+      const r = latestResult;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Obsidian background + warm gold top rail
+      ctx.fillStyle = '#0B0E14';
+      ctx.fillRect(0, 0, 1200, 630);
+      ctx.fillStyle = '#D4AF6A';
+      ctx.fillRect(0, 0, 1200, 10);
+
+      // Brand header
+      ctx.fillStyle = '#262015';
+      ctx.fillRect(60, 50, 48, 48);
+      ctx.strokeStyle = '#D4AF6A';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(60, 50, 48, 48);
+      ctx.fillStyle = '#D4AF6A';
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText('UP', 72, 81);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('UPSSizer · Battery Backup Spec Card', 124, 82);
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '16px monospace';
+      ctx.fillText('upssizer.com', 1005, 80);
+
+      // Primary KPI
+      ctx.fillStyle = '#D4AF6A';
+      ctx.font = 'bold 17px monospace';
+      ctx.fillText('RECOMMENDED UPS TIER (25% HEADROOM · PEUKERT k=1.15)', 60, 162);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 84px sans-serif';
+      ctx.fillText(`${r.recommendedVaTier} VA`, 60, 252);
+      ctx.fillStyle = '#10B981';
+      ctx.font = 'bold 30px monospace';
+      ctx.fillText(r.pureSineRequired ? 'PURE SINE WAVE REQUIRED' : 'SIMULATED OR PURE SINE', 410, 240);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '24px sans-serif';
+      ctx.fillText(`Load: ${r.loadWatts} W @ PF ${r.powerFactor} (${r.voltageV}V)  ·  Min ${r.minWatts} W / ${r.minVa} VA`, 60, 304);
+
+      const tiles = [
+        ['PEUKERT RUNTIME', `~${r.estimatedRuntimeMin} min`, `${r.tierBatteryWh} Wh standard pack`],
+        ['BATTERY NEEDED', `${r.requiredBatteryWh} Wh`, `For ${r.targetMinutes} min @ 0.85 eff.`],
+        ['LINE CURRENT', `${r.ampsAtVoltage} A @ ${r.voltageV}V`, r.exceedsSingle15ACircuit ? 'Check 20A circuit' : 'Standard wall outlet'],
+        ['3-YR SLA SWAP', `~$${r.leadAcidReplacementCost3Yr}`, 'Or LiFePO4 (8–10 yr life)'],
+      ];
+      tiles.forEach((t, idx) => {
+        const x = 60 + idx * 276;
+        ctx.fillStyle = '#131822';
+        ctx.fillRect(x, 355, 256, 170);
+        ctx.strokeStyle = '#242D3F';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, 355, 256, 170);
+        ctx.fillStyle = '#D4AF6A';
+        ctx.font = 'bold 13px monospace';
+        ctx.fillText(t[0], x + 18, 392);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(t[1], x + 18, 438);
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '14px sans-serif';
+        ctx.fillText(t[2], x + 18, 476);
+      });
+
+      ctx.fillStyle = '#64748B';
+      ctx.font = '15px monospace';
+      ctx.fillText('Generated locally in browser via https://upssizer.com/ — Peukert k=1.15 · 0.85 Inverter Eff.', 60, 582);
+
+      const a = document.createElement('a');
+      a.download = `upssizer-${r.recommendedVaTier}va-spec.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    // Restore from URL query params
+    (function restoreFromQuery() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        if (wattsInput && sp.get('w')) {
+          wattsInput.value = sp.get('w')!;
+          if (wattsRange) wattsRange.value = String(Math.min(1800, Number(wattsInput.value) || 300));
+        }
+        if (minsInput && sp.get('min')) minsInput.value = sp.get('min')!;
+        if (pfSelect && sp.get('pf')) pfSelect.value = sp.get('pf')!;
+        const qv = Number(sp.get('v'));
+        if ([100, 120, 230].includes(qv)) setVoltage(qv);
+        const qw = sp.get('wave') as WaveformNeed | null;
+        if (qw && ['pure_sine', 'simulated_ok', 'active_pfc', 'nas_server'].includes(qw)) {
+          setWaveform(qw);
+        }
+        if (exVaInput && sp.get('exva')) exVaInput.value = sp.get('exva')!;
+        if (exWattsInput && sp.get('exw')) exWattsInput.value = sp.get('exw')!;
+        if (exWhInput && sp.get('exwh')) exWhInput.value = sp.get('exwh')!;
+        if (sp.get('mode') === 'check') setCalcMode('check');
+      } catch {}
+      isBootstrapping = false;
+      recompute();
+    })();
+
+    wattsRange?.addEventListener('input', () => {
+      if (wattsInput && wattsRange) wattsInput.value = wattsRange.value;
+      recompute();
+    });
+    wattsInput?.addEventListener('input', () => {
+      if (wattsInput && wattsRange) wattsRange.value = String(Math.min(1800, Math.max(20, Number(wattsInput.value) || 20)));
+      recompute();
+    });
+    [minsInput, pfSelect, exVaInput, exWattsInput, exWhInput].forEach((el) => el?.addEventListener('input', recompute));
+
+    btnModeSize?.addEventListener('click', () => setCalcMode('size'));
+    btnModeCheck?.addEventListener('click', () => setCalcMode('check'));
+
+    document.querySelectorAll<HTMLButtonElement>('[data-volt]').forEach((btn) => {
+      btn.addEventListener('click', () => setVoltage(Number(btn.dataset.volt) || 120));
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('#ups-wave-group [data-wave]').forEach((btn) => {
+      btn.addEventListener('click', () => setWaveform((btn.dataset.wave as WaveformNeed) || 'active_pfc'));
+    });
+
+    const PRESETS: Record<string, { w: number; min: number; pf: string; wave: WaveformNeed }> = {
+      router: { w: 45, min: 30, pf: '0.7', wave: 'simulated_ok' },
+      nas: { w: 110, min: 20, pf: '0.7', wave: 'nas_server' },
+      office: { w: 300, min: 15, pf: '0.7', wave: 'active_pfc' },
+      gaming: { w: 650, min: 10, pf: '0.8', wave: 'active_pfc' },
+      homelab: { w: 1100, min: 10, pf: '0.8', wave: 'nas_server' },
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset || ''];
+        if (!p || !wattsInput || !wattsRange || !minsInput || !pfSelect) return;
+        wattsInput.value = String(p.w);
+        wattsRange.value = String(Math.min(1800, p.w));
+        minsInput.value = String(p.min);
+        pfSelect.value = p.pf;
+        setWaveform(p.wave);
+      });
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const ok = await safeCopyText(latestSummary);
+      if (copyBtn) {
+        copyBtn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+        setTimeout(() => (copyBtn.textContent = 'Copy Spec'), 1800);
+      }
+    });
+
+    shareLinkBtn?.addEventListener('click', async () => {
+      const ok = await safeCopyText(window.location.href);
+      if (shareLinkBtn) {
+        shareLinkBtn.textContent = ok ? 'Link Copied ✓' : 'Copy failed';
+        setTimeout(() => (shareLinkBtn.textContent = 'Share Link'), 1800);
+      }
+    });
+
+    pngBtn?.addEventListener('click', downloadPngSpecCard);
+  </script>
+</BaseLayout>

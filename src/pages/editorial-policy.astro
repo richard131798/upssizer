@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const editorial = (SITE as any).editorial || {};
+const lastUpdated = String(editorial.lastUpdated || (SITE as any).lastUpdated || `${SITE.year}-01-01`);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Editorial Policy', item: `${SITE.url}/editorial-policy/` },
+  ],
+};
+---
+<BaseLayout
+  title={`Editorial Policy | ${SITE.name}`}
+  description={`How ${SITE.name} builds tools, verifies calculations, uses AI transparently, and logs corrections.`}
+  dateModified={lastUpdated}
+  lastReviewed={lastUpdated}
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <p class="text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">Editorial Standards</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">Editorial Policy: How We Build &amp; Verify Content</h1>
+      <p class="text-xs">Last updated: {lastUpdated} · Questions? <a href="/contact/" class="underline font-semibold" style="color:var(--accent)">Contact our editors</a></p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">1. Who writes and reviews our pages</h2>
+      <p>
+        Every tool landing page and practical guide on {SITE.name} is authored and checked by named contributors who build and test the utility firsthand. Read full contributor bios and areas of responsibility on our{' '}
+        <a href="/authors/" class="font-semibold underline" style="color:var(--accent)">Authors &amp; Reviewers page</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">2. How each tool page and guide is produced</h2>
+      <ol class="list-decimal pl-5 space-y-2">
+        <li><strong>Task &amp; query scope:</strong> We build pages around one concrete workflow rather than broad, generic topic summaries.</li>
+        <li><strong>Primary sources &amp; test cases:</strong> Formulas, units, and limits are checked against official standards, vendor specifications, or repeatable browser tests.</li>
+        <li><strong>Worked examples &amp; limitations:</strong> Every core tool page includes a concrete input-to-output worked example and explicitly states when the tool should not be used.</li>
+        <li><strong>Technical review:</strong> A named reviewer checks calculations, edge cases, and privacy claims before release.</li>
+        <li><strong>Ongoing maintenance:</strong> {editorial.reviewCadence || 'Core calculators and citations are re-tested quarterly.'}</li>
+      </ol>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">3. How we use AI</h2>
+      <p>
+        {editorial.aiDisclosure ||
+          'We may use AI tools to help outline drafts and edit phrasing for clarity. Every calculation, worked example, limitation note, and external citation is verified by a human reviewer before publishing.'}
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">4. Commercial firewall &amp; disclosures</h2>
+      <p>
+        {editorial.commercialFirewall ||
+          'Editorial recommendations and tool outputs are independent of commercial sponsorships. Any optional paid packs or partner links are clearly disclosed.'}
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">5. Corrections &amp; changelog</h2>
+      <p>
+        When a reader reports an inaccurate figure, broken preset, or outdated external standard, we verify the fix and record substantive changes with dates on our{' '}
+        <a href="/changelog/" class="font-semibold underline" style="color:var(--accent)">Changelog</a>. To report a mistake, email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a> or visit{' '}
+        <a href="/contact/" class="font-semibold underline" style="color:var(--accent)">Contact</a> (typical response: {editorial.responseTime || 'within 2 business days'}).
+      </p>
+    </section>
+  </article>
+</BaseLayout>
